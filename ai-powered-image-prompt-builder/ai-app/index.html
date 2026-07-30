@@ -55,6 +55,10 @@
       --hero4:#8b5cf6;
     }
 
+    body[data-theme="sunset"] .primary{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff}
+    body[data-theme="sunset"] .copy{background:linear-gradient(135deg,#f97316,#c2410c);color:#fff}
+    body[data-theme="sunset"] .export{background:linear-gradient(135deg,#facc15,#ca8a04);color:#422006}
+
     body[data-theme="ocean"]{
       --bg:#effcff;
       --bg2:#f2f8ff;
@@ -67,6 +71,9 @@
       --hero3:#14b8a6;
       --hero4:#6366f1;
     }
+    body[data-theme="ocean"] .primary{background:linear-gradient(135deg,#06b6d4,#0e7490);color:#fff}
+    body[data-theme="ocean"] .copy{background:linear-gradient(135deg,#2dd4bf,#0f766e);color:#fff}
+    body[data-theme="ocean"] .export{background:linear-gradient(135deg,#7dd3fc,#38bdf8);color:#0c4a6e}
 
     body[data-theme="silver"]{
       --bg:#f2f3f5;
@@ -92,7 +99,9 @@
     body[data-theme="silver"] .tone-d{background:linear-gradient(180deg,rgba(0,0,0,.06),rgba(255,255,255,.9))}
     body[data-theme="silver"] .badge{background:#e5e7eb;color:#111318;border-color:rgba(17,19,24,.2)}
     body[data-theme="silver"] .badge.ready{background:#111318;color:#f4f5f7;border-color:rgba(17,19,24,.4)}
-    body[data-theme="silver"] .copy{background:linear-gradient(135deg,#8b929e,#2b2f36);color:#fff}
+    body[data-theme="silver"] .primary{background:linear-gradient(135deg,#374151,#111827);color:#fff}
+    body[data-theme="silver"] .copy{background:linear-gradient(135deg,#9ca3af,#6b7280);color:#fff}
+    body[data-theme="silver"] .export{background:linear-gradient(135deg,#e5e7eb,#cbd5e1);color:#111318}
     body[data-theme="silver"] .example{background:linear-gradient(135deg,#f43f5e,#fb923c,#facc15,#22c55e,#06b6d4,#8b5cf6);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
     body[data-theme="silver"] .reset{background:linear-gradient(135deg,#e8eaed,#ffffff);color:var(--text)}
 
@@ -108,10 +117,10 @@
       --secondary:#f472b6;
       --tertiary:#22d3ee;
       --accent:#fbbf24;
-      --hero1:#4c1d95;
-      --hero2:#7c3aed;
-      --hero3:#db2777;
-      --hero4:#b45309;
+      --hero1:#000000;
+      --hero2:#2b2b2b;
+      --hero3:#5c5c5c;
+      --hero4:#ffffff;
       --shadow:0 18px 48px rgba(0,0,0,.55);
       --soft-shadow:0 12px 28px rgba(0,0,0,.4);
     }
@@ -141,6 +150,8 @@
       color:var(--text);
       border-color:rgba(255,255,255,.16);
     }
+    body[data-theme="dark"] .copy{background:linear-gradient(135deg,#22d3ee,#0e7490);color:#0d0f1a}
+    body[data-theme="dark"] .export{background:linear-gradient(135deg,#fbbf24,#b45309);color:#0d0f1a}
     body[data-theme="dark"] .example{background:linear-gradient(135deg,#f43f5e,#fb923c,#facc15,#22c55e,#06b6d4,#8b5cf6);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
     body[data-theme="dark"] .reset{background:linear-gradient(135deg,rgba(167,139,250,.24),rgba(255,255,255,.04));color:var(--text)}
     body[data-theme="dark"] .metric,
@@ -412,9 +423,10 @@
       font-size:11px;
       font-weight:800;
       margin-left:6px;
-      cursor:help;
+      cursor:pointer;
       vertical-align:middle;
     }
+    #styleInfoBtn{cursor:pointer}
 
     textarea,select,input{
       width:100%;
@@ -469,9 +481,35 @@
     }
     button.action:hover{transform:translateY(-2px)}
     .primary{color:#fff;background:linear-gradient(135deg,var(--primary),var(--secondary))}
-    .copy{color:#fff;background:linear-gradient(135deg,var(--tertiary),#3b82f6)}
+    .copy{color:#fff;background:linear-gradient(135deg,#06b6d4,#0e7490)}
+    .export{color:#fff;background:linear-gradient(135deg,#f59e0b,#b45309)}
     .example{background:linear-gradient(135deg,#f43f5e,#fb923c,#facc15,#22c55e,#06b6d4,#8b5cf6);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
     .reset{background:linear-gradient(135deg,#f2eaff,#fff);color:var(--text)}
+
+    .field-example{
+      margin-top:7px;
+      font-size:12.5px;
+      color:var(--muted);
+      line-height:1.5;
+      display:flex;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+    .use-example{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.7);
+      color:var(--primary);
+      font-weight:750;
+      font-size:11.5px;
+      padding:3px 10px;
+      border-radius:20px;
+      cursor:pointer;
+      white-space:nowrap;
+      transition:transform .15s ease;
+    }
+    .use-example:hover{transform:translateY(-1px)}
+    body[data-theme="dark"] .use-example{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16)}
 
     .dashboard{
       display:grid;
@@ -634,6 +672,17 @@
       margin-top:14px;
     }
 
+    .style-info-box{width:min(640px,100%)}
+    .style-info-list{
+      max-height:60vh;
+      overflow-y:auto;
+      display:grid;
+      gap:14px;
+      padding-right:6px;
+    }
+    .style-info-list strong{display:block;font-size:14.5px;color:var(--text)}
+    .style-info-list p{margin:3px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
+
     .scenery-toggle{
       display:flex;
       align-items:center;
@@ -684,9 +733,9 @@
       <div class="orb three"></div>
       <div class="hero-grid">
         <div>
-          <div class="eyebrow">✨ Gen AI Image Creation Tool</div>
+          <div class="eyebrow">✨ Gen AI Image Creation Tool (AI-Powered)</div>
           <h1>EK Image Prompt Builder App</h1>
-          <p>Turn rough notes into a clearer, more detailed image prompt. Control foreground and background blur, improve common English issues and build a stronger prompt for accurate image generation.</p>
+          <p>Turn rough notes into a clearer, more detailed image prompt. Let AI polish your English, control foreground and background blur, and build a stronger, more accurate prompt for image generation.</p>
         </div>
         <div class="hero-side">
           <div class="hero-stat"><strong>10</strong><span>essential prompt elements</span></div>
@@ -698,7 +747,7 @@
 
     <section class="toolbar">
       <div class="toolbar-copy">
-        Complete the required fields using simple words or rough notes. The app will clean common English issues and build a highly detailed prompt. No API key, login or extra setup is required.
+        Complete the required fields using simple words or rough notes. AI will clean up your English and build a highly detailed prompt for you. No login or setup needed on your end.
       </div>
       <div class="theme-picker" aria-label="Choose colour theme">
         <button class="theme-btn active" data-theme="aurora" type="button">🌈 Aurora</button>
@@ -777,7 +826,7 @@
       </div>
 
       <div class="card tone-a">
-        <label for="camera"><span class="num">5</span>📷 Camera angle *<span class="info-tip" title="This is where the camera is positioned relative to the subject, for example, at eye level, looking up, or from behind.">?</span></label>
+        <label for="camera"><span class="num">5</span>📷 Camera angle *<span class="info-tip" role="button" tabindex="0" data-label="Camera angle" data-info="This is where the camera is positioned relative to the subject, for example, at eye level, looking up, or from behind.">?</span></label>
         <select id="camera">
           <option value="">Choose a camera angle</option>
           <option>Eye-level angle</option>
@@ -797,7 +846,7 @@
       </div>
 
       <div class="card tone-b">
-        <label for="shot"><span class="num">6</span>🖼️ Shot size *<span class="info-tip" title="This is how much of the subject is visible in the frame, from a wide establishing shot down to a tight close-up.">?</span></label>
+        <label for="shot"><span class="num">6</span>🖼️ Shot size *<span class="info-tip" role="button" tabindex="0" data-label="Shot size" data-info="This is how much of the subject is visible in the frame, from a wide establishing shot down to a tight close-up.">?</span></label>
         <select id="shot">
           <option value="">Choose a shot size</option>
           <option>Extreme wide shot</option>
@@ -814,11 +863,13 @@
       </div>
 
       <div class="card tone-c">
-        <label for="lighting"><span class="num">7</span>💡 Lighting *<span class="info-tip" title="This is where the light comes from and how soft or hard it feels, it has a big effect on mood.">?</span></label>
+        <label for="lighting"><span class="num">7</span>💡 Lighting *<span class="info-tip" role="button" tabindex="0" data-label="Lighting" data-info="This is where the light comes from and how soft or hard it feels, it has a big effect on mood.">?</span></label>
         <select id="lighting">
           <option value="">Choose a lighting style</option>
           <option>Soft natural window light</option>
           <option>Bright natural daylight</option>
+          <option>Warm ceiling light</option>
+          <option>Cool ceiling light</option>
           <option>Soft flattering studio lighting</option>
           <option>Professional three-point lighting</option>
           <option>Dramatic cinematic lighting</option>
@@ -829,7 +880,9 @@
           <option>Bright even commercial lighting</option>
           <option>Silhouette lighting against a bright background</option>
           <option>Soft overcast diffused light</option>
-          <option>Warm candlelight or firelight</option>
+          <option>Warm candlelight</option>
+          <option>Warm firelight</option>
+          <option value="Other">Other (type your own)</option>
         </select>
       </div>
 
@@ -848,6 +901,7 @@
           <option>Nostalgic and wistful</option>
           <option>Chaotic and tense</option>
           <option>Serene and minimalist</option>
+          <option value="Other">Other (type your own)</option>
         </select>
       </div>
 
@@ -857,6 +911,8 @@
           <option selected>16:9 landscape</option>
           <option>1:1 square</option>
           <option>4:5 portrait</option>
+          <option>4:3 landscape</option>
+          <option>3:4 portrait</option>
           <option>3:2 landscape</option>
           <option>2:3 portrait</option>
           <option>9:16 vertical</option>
@@ -867,7 +923,7 @@
       </div>
 
       <div class="card tone-b">
-        <label for="style"><span class="num">10</span>🎨 Image style *</label>
+        <label for="style"><span class="num">10</span>🎨 Image style *<span id="styleInfoBtn" class="info-tip" role="button" tabindex="0" title="Click to see what each style looks like">?</span></label>
         <select id="style">
           <option value="">Choose an image style</option>
           <option>Photorealistic photography</option>
@@ -880,10 +936,9 @@
           <option>Colourful 2D animation</option>
           <option>Japanese anime</option>
           <option>Watercolour illustration</option>
-          <option>Digital painting</option>
           <option>Comic-book illustration</option>
-          <option>Clean vector illustration</option>
-          <option>Infographic</option>
+          <option>Cyberpunk</option>
+          <option>Chinese traditional red paper cutting</option>
           <option value="Other">Other (type your own)</option>
         </select>
       </div>
@@ -894,15 +949,21 @@
         <div class="optional-grid">
           <div>
             <label for="details">Extra visual details</label>
-            <textarea id="details" placeholder="Clothing, colours, facial expression, props, weather, textures or important objects"></textarea>
+            <textarea id="details" placeholder="Type your own"></textarea>
+            <div class="field-example">Example: Clothing, colours, facial expression, props, weather, textures or important objects</div>
           </div>
           <div>
             <label for="composition">Composition</label>
-            <textarea id="composition" placeholder="Example: subject on the left third with negative space on the right"></textarea>
+            <textarea id="composition" placeholder="Type your own, or use an example below"></textarea>
+            <div class="field-example">Example: subject on the left third with negative space on the right <button type="button" class="use-example" data-target="composition" data-example="Subject positioned on the left third of the frame with open negative space on the right">Use this</button></div>
+            <div class="field-example">Example: subject in the centre <button type="button" class="use-example" data-target="composition" data-example="Subject centred in the middle of the frame">Use this</button></div>
+            <div class="field-example">Example: subject on the right third with negative space on the left <button type="button" class="use-example" data-target="composition" data-example="Subject positioned on the right third of the frame with open negative space on the left">Use this</button></div>
           </div>
           <div>
             <label for="avoid">Things to avoid</label>
-            <textarea id="avoid" placeholder="Example: distorted hands, extra fingers, text, logos and clutter"></textarea>
+            <textarea id="avoid" placeholder="Type your own, or use an example below"></textarea>
+            <div class="field-example">Example: distorted hands, extra fingers <button type="button" class="use-example" data-target="avoid" data-example="Distorted hands, extra fingers">Use this</button></div>
+            <div class="field-example">Example: text, watermarks, logos and clutter <button type="button" class="use-example" data-target="avoid" data-example="Text, watermarks, logos and clutter">Use this</button></div>
           </div>
           <div>
             <label for="quality">Image quality</label>
@@ -921,7 +982,7 @@
             <p>Choose where the sharpest focus should be, then adjust foreground and background blurriness independently.</p>
             <div class="dof-grid">
               <div>
-                <label for="focusTarget">Primary focus area<span class="info-tip" title="This is what the sharpest, most in-focus part of the image should be. Everything else gets blurred relative to it.">?</span></label>
+                <label for="focusTarget">Primary focus area<span class="info-tip" role="button" tabindex="0" data-label="Primary focus area" data-info="This is what the sharpest, most in-focus part of the image should be. Everything else gets blurred relative to it.">?</span></label>
                 <select id="focusTarget">
                   <option>Main subject</option>
                   <option>Foreground subject or object</option>
@@ -930,7 +991,7 @@
                 </select>
               </div>
               <div>
-                <label for="aperture">Suggested aperture look<span class="info-tip" title="A lower f-number (like f/1.4) means a blurrier background and sharper subject. A higher f-number (like f/11) keeps almost everything in focus. Leave on Automatic if unsure.">?</span></label>
+                <label for="aperture">Suggested aperture look<span class="info-tip" role="button" tabindex="0" data-label="Suggested aperture look" data-info="A lower f-number (like f/1.4) means a blurrier background and sharper subject. A higher f-number (like f/11) keeps almost everything in focus. Leave on Automatic if unsure.">?</span></label>
                 <select id="aperture">
                   <option value="auto">Automatic based on blur settings</option>
                   <option value="f/1.4">f/1.4, extremely shallow depth of field</option>
@@ -966,7 +1027,7 @@
     <div class="actions">
       <button id="generate" class="action primary" type="button">✨ Generate Prompt</button>
       <button id="copy" class="action copy" type="button">📋 Copy Prompt</button>
-      <button id="export" class="action copy" type="button">⬇️ Export as .txt</button>
+      <button id="export" class="action export" type="button">⬇️ Export as .txt</button>
       <button id="example" class="action example" type="button">🎲 Surprise Me</button>
       <button id="reset" class="action reset" type="button">↻ Reset</button>
     </div>
@@ -991,14 +1052,14 @@
       <textarea id="output" readonly placeholder="Complete all required fields, then click Generate Prompt."></textarea>
 
       <div class="tips">
-        <div class="tip">✍️ Rough notes are acceptable. The app will clean common spelling and sentence issues.</div>
+        <div class="tip">✍️ Rough notes are acceptable. AI will clean up spelling and sentence issues for you.</div>
         <div class="tip">🔍 Control foreground and background blur separately for a more intentional depth-of-field effect.</div>
       </div>
 
       <p id="message"></p>
     </section>
 
-    <footer>A simple browser-based classroom app for better English and more detailed image prompts.<br><a id="trainerAccess" href="#" style="color:inherit;opacity:.55;font-size:12px;text-decoration:underline;">Trainer access</a></footer>
+    <footer>An AI-powered classroom app for better English and more detailed image prompts.<br><a id="trainerAccess" href="#" style="color:inherit;opacity:.55;font-size:12px;text-decoration:underline;">Trainer access</a></footer>
   </main>
 
   <div id="otherModalOverlay" class="modal-overlay">
@@ -1008,6 +1069,40 @@
       <div class="modal-actions">
         <button id="otherModalCancel" class="action reset" type="button">Cancel</button>
         <button id="otherModalConfirm" class="action primary" type="button">Use this</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="styleInfoOverlay" class="modal-overlay">
+    <div class="modal-box style-info-box">
+      <h3>🎨 Image style guide</h3>
+      <div class="style-info-list">
+        <div><strong>Photorealistic photography</strong><p>Looks like a real photo, with natural skin, textures and lighting.</p></div>
+        <div><strong>Cinematic photorealism</strong><p>Still looks real, but with a movie-like feel, dramatic lighting and blurred background.</p></div>
+        <div><strong>Editorial photography</strong><p>The polished, curated look used in magazine features.</p></div>
+        <div><strong>Commercial advertising photography</strong><p>The glossy, flawless look used in ads to sell a product or feeling.</p></div>
+        <div><strong>Documentary photography</strong><p>Raw and authentic, like a photojournalist captured the moment, not posed.</p></div>
+        <div><strong>Pixar-inspired 3D animation</strong><p>Rounded, expressive characters like Pixar movies, big eyes, soft shading.</p></div>
+        <div><strong>Stylised 3D animation</strong><p>3D rendering with its own unique look, more flexible than Pixar-style, can be quirky or bold.</p></div>
+        <div><strong>Colourful 2D animation</strong><p>Flat, illustrated, cartoon-like, bright colours and clean shapes.</p></div>
+        <div><strong>Japanese anime</strong><p>The classic anime look, big expressive eyes and clean linework.</p></div>
+        <div><strong>Watercolour illustration</strong><p>Soft, painted look with visible brush texture and colour bleeds.</p></div>
+        <div><strong>Comic-book illustration</strong><p>Bold outlines, flat colours and dramatic shading, like a comic panel.</p></div>
+        <div><strong>Cyberpunk</strong><p>Futuristic and gritty, with glowing neon signage, rain-slicked reflective surfaces and dense urban detail.</p></div>
+        <div><strong>Chinese traditional red paper cutting</strong><p>The traditional Chinese folk art style, intricate symmetrical cut-out patterns in flat solid red with a festive feel.</p></div>
+      </div>
+      <div class="modal-actions">
+        <button id="styleInfoClose" class="action reset" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="fieldInfoOverlay" class="modal-overlay">
+    <div class="modal-box">
+      <h3 id="fieldInfoTitle">Info</h3>
+      <p id="fieldInfoText" class="hint" style="margin:0"></p>
+      <div class="modal-actions">
+        <button id="fieldInfoClose" class="action reset" type="button">Close</button>
       </div>
     </div>
   </div>
@@ -1037,6 +1132,7 @@
     const lastSelectValue=new WeakMap();
     let otherModalTarget=null;
     let otherModalFallback='';
+    let savedBlurState=null;
 
     const focusTarget=document.getElementById('focusTarget');
     const aperture=document.getElementById('aperture');
@@ -1094,7 +1190,10 @@
       const x=v.toLowerCase();
       if(x.includes('silhouette')) return 'Expose for the bright background so the subject reads as a strong, clean silhouette, with a defined edge and minimal visible surface detail.';
       if(x.includes('overcast')) return 'Use flat, evenly diffused daylight with soft, almost invisible shadows and gentle, true-to-life colour.';
-      if(x.includes('candlelight')||x.includes('firelight')) return 'Use warm, flickering, low-level light with a strong falloff, deep ambient shadows and a cosy, intimate glow on nearby surfaces.';
+      if(x.includes('candlelight')) return 'Use warm, flickering, low-level candlelight with a strong falloff, deep ambient shadows and a cosy, intimate glow on nearby surfaces.';
+      if(x.includes('firelight')) return 'Use warm, flickering firelight with dancing shadows, glowing embers or flames and a cosy, dramatic ambience on nearby surfaces.';
+      if(x.includes('warm ceiling')) return 'Use warm, even overhead ceiling light with a soft yellowish tone, gentle shadows beneath objects and a cosy indoor atmosphere.';
+      if(x.includes('cool ceiling')) return 'Use cool, even overhead ceiling light with a crisp bluish-white tone, clean shadows beneath objects and a bright, modern indoor atmosphere.';
       if(x.includes('soft')||x.includes('flattering')) return 'Use broad, diffused illumination with gentle shadow transitions, flattering facial modelling and controlled highlights.';
       if(x.includes('three-point')) return 'Use a balanced key light, subtle fill light and controlled backlight to separate the subject clearly from the background.';
       if(x.includes('dramatic')) return 'Create strong dimensional modelling with deliberate contrast, controlled highlights and deep but readable shadows.';
@@ -1115,8 +1214,8 @@
       if(x.includes('2d')) return 'Use clean illustrated shapes, expressive poses, strong silhouettes, appealing colour design and polished 2D animation styling.';
       if(x.includes('anime')) return 'Use refined Japanese anime character design, expressive features, clean linework, detailed backgrounds and cinematic animated lighting.';
       if(x.includes('watercolour')) return 'Use delicate brush textures, translucent colour washes, soft pigment variation and an elegant hand-painted appearance.';
-      if(x.includes('vector')) return 'Use crisp vector shapes, clean outlines, simplified forms, consistent spacing and a clear modern graphic style.';
-      if(x.includes('infographic')) return 'Use a clean educational illustration style with accurate visual information, organised spacing, clear hierarchy and professional presentation.';
+      if(x.includes('cyberpunk')) return 'Use a futuristic cyberpunk aesthetic with glowing neon signage, reflective rain-slicked surfaces, dense layered urban detail and a gritty, high-tech atmosphere.';
+      if(x.includes('paper cutting')) return 'Use the Chinese traditional red paper-cutting art style, with intricate symmetrical cut-out patterns, flat solid red silhouettes, fine lace-like detailing and a festive, celebratory feel.';
       return 'Apply the selected visual style consistently across the subject, environment, textures, colours and lighting.';
     }
 
@@ -1341,7 +1440,28 @@
       return `${focusMap[focusTarget.value]} Render the foreground ${fg}. Render the background ${bg}. Use an aperture look of ${apertureText}, while keeping the blur physically believable for the selected shot size, focal length and subject distance. Preserve recognisable shapes and avoid artificial blur halos around hair, hands and object edges.`;
     }
 
+    function updateDofControlState(){
+      const deepFocus=focusTarget.value==='Everything from foreground to background';
+      if(deepFocus){
+        if(!savedBlurState){
+          savedBlurState={fg:foregroundBlur.value,bg:backgroundBlur.value,ap:aperture.value};
+        }
+        foregroundBlur.value='0';
+        backgroundBlur.value='0';
+        aperture.value='auto';
+      }else if(savedBlurState){
+        foregroundBlur.value=savedBlurState.fg;
+        backgroundBlur.value=savedBlurState.bg;
+        aperture.value=savedBlurState.ap;
+        savedBlurState=null;
+      }
+      aperture.disabled=deepFocus;
+      foregroundBlur.disabled=deepFocus;
+      backgroundBlur.disabled=deepFocus;
+    }
+
     function updateDofSummary(){
+      updateDofControlState();
       foregroundBlurValue.textContent=foregroundBlur.value+'%';
       backgroundBlurValue.textContent=backgroundBlur.value+'%';
       dofSummary.textContent=`Focus: ${focusTarget.value}. Foreground is ${blurDescription(foregroundBlur.value)}; background is ${blurDescription(backgroundBlur.value)}.`;
@@ -1670,7 +1790,7 @@ Avoid ${avoidText}. Do not introduce details that contradict the instructions. D
         action:'playing gently with a fluffy Persian cat, laughing as it paws softly at her hands',
         background:'a cosy garden patio at night with a soft blanket laid out, warm string lights and a clear starry sky overhead',
         time:'Night', camera:'Eye-level angle', shot:'Wide shot showing the full body',
-        lighting:'Warm candlelight or firelight', mood:'Warm, joyful and welcoming',
+        lighting:'Warm firelight', mood:'Warm, joyful and welcoming',
         ratio:'16:9 landscape', style:'Pixar-inspired 3D animation',
         details:'Soft fluffy cat fur, twinkling stars overhead, warm firelight glow on both faces, playful joyful expressions',
         composition:'Position the girl and cat slightly left of centre with the starry sky and firelight glow filling the background',
@@ -1686,6 +1806,8 @@ Avoid ${avoidText}. Do not introduce details that contradict the instructions. D
       toggleSubjectFields();
       clearCustomOption(f.ratio);
       clearCustomOption(f.style);
+      clearCustomOption(f.lighting);
+      clearCustomOption(f.mood);
       f.subject.value=ex.subject;
       f.action.value=ex.action;
       f.background.value=ex.background;
@@ -1720,8 +1842,12 @@ Avoid ${avoidText}. Do not introduce details that contradict the instructions. D
       toggleSubjectFields();
       clearCustomOption(f.ratio);
       clearCustomOption(f.style);
+      clearCustomOption(f.lighting);
+      clearCustomOption(f.mood);
       lastSelectValue.set(f.ratio,'16:9 landscape');
       lastSelectValue.set(f.style,'');
+      lastSelectValue.set(f.lighting,'');
+      lastSelectValue.set(f.mood,'');
       ids.forEach(id=>f[id].value=id==='ratio'?'16:9 landscape':'');
       details.value='';
       composition.value='';
@@ -1743,10 +1869,18 @@ Avoid ${avoidText}. Do not introduce details that contradict the instructions. D
       if(custom) custom.remove();
     }
 
+    const otherModalTitles={
+      ratio:'Enter a custom aspect ratio',
+      style:'Enter a custom image style',
+      lighting:'Enter a custom light source',
+      mood:'Enter a custom mood'
+    };
+
     function openOtherModal(sel){
       otherModalTarget=sel;
       otherModalFallback=lastSelectValue.get(sel)||sel.options[0].value;
-      otherModalTitle.textContent=sel===f.ratio?'Enter a custom aspect ratio':'Enter a custom image style';
+      const key=Object.keys(f).find(k=>f[k]===sel);
+      otherModalTitle.textContent=otherModalTitles[key]||'Enter a custom value';
       otherModalInput.value='';
       otherModalOverlay.classList.add('open');
       otherModalInput.focus();
@@ -1814,7 +1948,7 @@ Avoid ${avoidText}. Do not introduce details that contradict the instructions. D
 
     noSubjectToggle.addEventListener('change',toggleSubjectFields);
 
-    [f.ratio,f.style].forEach(sel=>{
+    [f.ratio,f.style,f.lighting,f.mood].forEach(sel=>{
       lastSelectValue.set(sel,sel.value);
       sel.addEventListener('change',()=>{
         if(sel.value==='Other'){
@@ -1822,6 +1956,16 @@ Avoid ${avoidText}. Do not introduce details that contradict the instructions. D
         }else{
           lastSelectValue.set(sel,sel.value);
         }
+      });
+    });
+
+    document.querySelectorAll('.use-example').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const field=document.getElementById(btn.dataset.target);
+        const example=btn.dataset.example;
+        field.value=field.value.trim()?field.value.trim()+'; '+example:example;
+        updateMetrics();
+        field.focus();
       });
     });
 
@@ -1833,6 +1977,49 @@ Avoid ${avoidText}. Do not introduce details that contradict the instructions. D
     });
     otherModalOverlay.addEventListener('click',e=>{
       if(e.target===otherModalOverlay) cancelOtherModal();
+    });
+
+    const styleInfoBtn=document.getElementById('styleInfoBtn');
+    const styleInfoOverlay=document.getElementById('styleInfoOverlay');
+    const styleInfoClose=document.getElementById('styleInfoClose');
+
+    function openStyleInfo(){ styleInfoOverlay.classList.add('open'); }
+    function closeStyleInfo(){ styleInfoOverlay.classList.remove('open'); }
+
+    styleInfoBtn.addEventListener('click',openStyleInfo);
+    styleInfoBtn.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openStyleInfo(); }
+    });
+    styleInfoClose.addEventListener('click',closeStyleInfo);
+    styleInfoOverlay.addEventListener('click',e=>{
+      if(e.target===styleInfoOverlay) closeStyleInfo();
+    });
+
+    const fieldInfoOverlay=document.getElementById('fieldInfoOverlay');
+    const fieldInfoTitle=document.getElementById('fieldInfoTitle');
+    const fieldInfoText=document.getElementById('fieldInfoText');
+    const fieldInfoClose=document.getElementById('fieldInfoClose');
+
+    function openFieldInfo(el){
+      fieldInfoTitle.textContent=el.dataset.label||'Info';
+      fieldInfoText.textContent=el.dataset.info||'';
+      fieldInfoOverlay.classList.add('open');
+    }
+    function closeFieldInfo(){ fieldInfoOverlay.classList.remove('open'); }
+
+    document.querySelectorAll('.info-tip[data-info]').forEach(el=>{
+      el.addEventListener('click',()=>openFieldInfo(el));
+      el.addEventListener('keydown',e=>{
+        if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openFieldInfo(el); }
+      });
+    });
+    fieldInfoClose.addEventListener('click',closeFieldInfo);
+    fieldInfoOverlay.addEventListener('click',e=>{
+      if(e.target===fieldInfoOverlay) closeFieldInfo();
+    });
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&styleInfoOverlay.classList.contains('open')) closeStyleInfo();
+      if(e.key==='Escape'&&fieldInfoOverlay.classList.contains('open')) closeFieldInfo();
     });
 
     document.getElementById('generate').addEventListener('click',generate);
