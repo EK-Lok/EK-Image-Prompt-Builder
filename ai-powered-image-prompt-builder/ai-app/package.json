@@ -1,0 +1,6 @@
+{
+  "name": "ai-image-prompt-builder",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI-powered version of the Image Prompt Builder classroom app, deployed on Netlify."
+}

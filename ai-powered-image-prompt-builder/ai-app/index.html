@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EK Image Prompt Builder App</title>
+  <style>
+    :root{
+      --bg:#f6f4ff;
+      --bg2:#eefbff;
+      --panel:rgba(255,255,255,.9);
+      --text:#1f2440;
+      --muted:#6c7390;
+      --line:#dde2f1;
+      --primary:#7c3aed;
+      --secondary:#ec4899;
+      --tertiary:#06b6d4;
+      --accent:#f59e0b;
+      --success:#16a34a;
+      --danger:#b42318;
+      --hero1:#6d28d9;
+      --hero2:#8b5cf6;
+      --hero3:#ec4899;
+      --hero4:#f59e0b;
+      --shadow:0 18px 48px rgba(57,45,120,.14);
+      --soft-shadow:0 12px 28px rgba(57,45,120,.08);
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color:var(--text);
+      min-height:100vh;
+      background:
+        radial-gradient(circle at 8% 12%, rgba(236,72,153,.14), transparent 23%),
+        radial-gradient(circle at 92% 16%, rgba(6,182,212,.16), transparent 25%),
+        radial-gradient(circle at 18% 90%, rgba(245,158,11,.13), transparent 23%),
+        radial-gradient(circle at 88% 86%, rgba(124,58,237,.15), transparent 24%),
+        linear-gradient(155deg,var(--bg),var(--bg2));
+      transition:background .35s ease;
+    }
+
+    body[data-theme="sunset"]{
+      --bg:#fff7f2;
+      --bg2:#fff0f7;
+      --primary:#ea580c;
+      --secondary:#db2777;
+      --tertiary:#f59e0b;
+      --accent:#8b5cf6;
+      --hero1:#f97316;
+      --hero2:#fb7185;
+      --hero3:#db2777;
+      --hero4:#8b5cf6;
+    }
+
+    body[data-theme="ocean"]{
+      --bg:#effcff;
+      --bg2:#f2f8ff;
+      --primary:#0284c7;
+      --secondary:#06b6d4;
+      --tertiary:#14b8a6;
+      --accent:#6366f1;
+      --hero1:#0369a1;
+      --hero2:#0891b2;
+      --hero3:#14b8a6;
+      --hero4:#6366f1;
+    }
+
+    body[data-theme="silver"]{
+      --bg:#f2f3f5;
+      --bg2:#e7e9ec;
+      --panel:rgba(255,255,255,.94);
+      --text:#101216;
+      --muted:#5a6070;
+      --line:#d3d6dc;
+      --primary:#4b5563;
+      --secondary:#111318;
+      --tertiary:#9aa1ad;
+      --accent:#000000;
+      --hero1:#1c1f26;
+      --hero2:#5b6270;
+      --hero3:#9aa1ad;
+      --hero4:#e8eaed;
+      --shadow:0 18px 48px rgba(15,15,20,.18);
+      --soft-shadow:0 12px 28px rgba(15,15,20,.10);
+    }
+    body[data-theme="silver"] .tone-a{background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(255,255,255,.9))}
+    body[data-theme="silver"] .tone-b{background:linear-gradient(180deg,rgba(0,0,0,.035),rgba(255,255,255,.9))}
+    body[data-theme="silver"] .tone-c{background:linear-gradient(180deg,rgba(0,0,0,.02),rgba(255,255,255,.9))}
+    body[data-theme="silver"] .tone-d{background:linear-gradient(180deg,rgba(0,0,0,.06),rgba(255,255,255,.9))}
+    body[data-theme="silver"] .badge{background:#e5e7eb;color:#111318;border-color:rgba(17,19,24,.2)}
+    body[data-theme="silver"] .badge.ready{background:#111318;color:#f4f5f7;border-color:rgba(17,19,24,.4)}
+    body[data-theme="silver"] .copy{background:linear-gradient(135deg,#8b929e,#2b2f36);color:#fff}
+    body[data-theme="silver"] .example{background:linear-gradient(135deg,#f43f5e,#fb923c,#facc15,#22c55e,#06b6d4,#8b5cf6);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+    body[data-theme="silver"] .reset{background:linear-gradient(135deg,#e8eaed,#ffffff);color:var(--text)}
+
+    body[data-theme="dark"]{
+      color-scheme:dark;
+      --bg:#0d0f1a;
+      --bg2:#12101f;
+      --panel:rgba(30,32,54,.78);
+      --text:#e8e6f5;
+      --muted:#a6a8c4;
+      --line:rgba(255,255,255,.14);
+      --primary:#a78bfa;
+      --secondary:#f472b6;
+      --tertiary:#22d3ee;
+      --accent:#fbbf24;
+      --hero1:#4c1d95;
+      --hero2:#7c3aed;
+      --hero3:#db2777;
+      --hero4:#b45309;
+      --shadow:0 18px 48px rgba(0,0,0,.55);
+      --soft-shadow:0 12px 28px rgba(0,0,0,.4);
+    }
+    body[data-theme="dark"] textarea,
+    body[data-theme="dark"] input{
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      border-color:rgba(255,255,255,.16);
+    }
+    body[data-theme="dark"] select{
+      background-color:#1d1c30;
+      color:var(--text);
+      border-color:rgba(255,255,255,.16);
+    }
+    body[data-theme="dark"] select option{
+      background-color:#1d1c30;
+      color:var(--text);
+    }
+    body[data-theme="dark"] .tone-a{background:linear-gradient(180deg,rgba(124,58,237,.16),rgba(255,255,255,.03))}
+    body[data-theme="dark"] .tone-b{background:linear-gradient(180deg,rgba(236,72,153,.16),rgba(255,255,255,.03))}
+    body[data-theme="dark"] .tone-c{background:linear-gradient(180deg,rgba(6,182,212,.16),rgba(255,255,255,.03))}
+    body[data-theme="dark"] .tone-d{background:linear-gradient(180deg,rgba(245,158,11,.16),rgba(255,255,255,.03))}
+    body[data-theme="dark"] .card{border-color:rgba(255,255,255,.1)}
+    body[data-theme="dark"] .theme-btn,
+    body[data-theme="dark"] .template-btn{
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      border-color:rgba(255,255,255,.16);
+    }
+    body[data-theme="dark"] .example{background:linear-gradient(135deg,#f43f5e,#fb923c,#facc15,#22c55e,#06b6d4,#8b5cf6);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+    body[data-theme="dark"] .reset{background:linear-gradient(135deg,rgba(167,139,250,.24),rgba(255,255,255,.04));color:var(--text)}
+    body[data-theme="dark"] .metric,
+    body[data-theme="dark"] .tip,
+    body[data-theme="dark"] .dof-summary,
+    body[data-theme="dark"] .range-value{
+      background:rgba(255,255,255,.06);
+      border-color:rgba(255,255,255,.14);
+      color:var(--text);
+    }
+    body[data-theme="dark"] .badge{background:rgba(245,158,11,.2);color:#fde68a;border-color:rgba(245,158,11,.35)}
+    body[data-theme="dark"] .badge.ready{background:rgba(34,197,94,.2);color:#86efac;border-color:rgba(34,197,94,.35)}
+    body[data-theme="dark"] #output{
+      background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
+      border-color:rgba(255,255,255,.16);
+    }
+    body[data-theme="dark"] .dof-panel{
+      background:linear-gradient(135deg,rgba(124,58,237,.16),rgba(6,182,212,.12));
+      border-color:rgba(255,255,255,.14);
+    }
+    body[data-theme="dark"] .toolbar{
+      background:rgba(255,255,255,.06);
+      border-color:rgba(255,255,255,.14);
+    }
+
+    .wrap{
+      width:min(1160px,calc(100% - 28px));
+      margin:24px auto 64px;
+    }
+
+    .hero{
+      position:relative;
+      overflow:hidden;
+      padding:34px;
+      color:#fff;
+      border-radius:30px;
+      background:linear-gradient(135deg,var(--hero1),var(--hero2),var(--hero3),var(--hero4));
+      background-size:240% 240%;
+      animation:gradientMove 12s ease infinite;
+      box-shadow:var(--shadow);
+    }
+
+    @keyframes gradientMove{
+      0%{background-position:0% 50%}
+      50%{background-position:100% 50%}
+      100%{background-position:0% 50%}
+    }
+
+    .orb{
+      position:absolute;
+      border-radius:50%;
+      background:rgba(255,255,255,.14);
+      filter:blur(.2px);
+      animation:float 7s ease-in-out infinite;
+      pointer-events:none;
+    }
+    .orb.one{width:170px;height:170px;right:-35px;top:-45px}
+    .orb.two{width:105px;height:105px;left:-18px;bottom:-25px;animation-delay:1.5s}
+    .orb.three{width:68px;height:68px;right:26%;bottom:14px;animation-delay:3s}
+
+    @keyframes float{
+      0%,100%{transform:translateY(0)}
+      50%{transform:translateY(-12px)}
+    }
+
+    .hero-grid{
+      display:grid;
+      grid-template-columns:1.3fr .7fr;
+      gap:22px;
+      align-items:end;
+      position:relative;
+      z-index:1;
+    }
+
+    .eyebrow{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:7px 11px;
+      border:1px solid rgba(255,255,255,.24);
+      border-radius:999px;
+      background:rgba(255,255,255,.15);
+      font-size:13px;
+      font-weight:800;
+      margin-bottom:14px;
+      backdrop-filter:blur(4px);
+    }
+
+    .hero h1{
+      margin:0 0 12px;
+      font-size:clamp(31px,4vw,50px);
+      line-height:1.04;
+      letter-spacing:-.02em;
+    }
+
+    .hero p{
+      margin:0;
+      max-width:820px;
+      font-size:16px;
+      line-height:1.65;
+    }
+
+    .hero-side{
+      display:grid;
+      gap:10px;
+    }
+
+    .hero-stat{
+      background:rgba(255,255,255,.16);
+      border:1px solid rgba(255,255,255,.22);
+      border-radius:18px;
+      padding:14px;
+      backdrop-filter:blur(6px);
+    }
+
+    .hero-stat strong{display:block;font-size:24px;margin-bottom:3px}
+    .hero-stat span{font-size:13px;opacity:.92}
+
+    .toolbar{
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:space-between;
+      gap:14px;
+      align-items:center;
+      margin:22px 0;
+      padding:16px 18px;
+      border-radius:18px;
+      background:rgba(255,255,255,.82);
+      border:1px solid rgba(213,220,241,.86);
+      box-shadow:var(--soft-shadow);
+      backdrop-filter:blur(10px);
+    }
+
+    .toolbar-copy{
+      color:var(--muted);
+      line-height:1.5;
+      max-width:690px;
+    }
+
+    .theme-picker{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .theme-btn{
+      border:1px solid var(--line);
+      background:#fff;
+      padding:9px 12px;
+      border-radius:999px;
+      font-weight:800;
+      cursor:pointer;
+      color:var(--text);
+      transition:.2s ease;
+    }
+    .theme-btn:hover{transform:translateY(-1px)}
+    .theme-btn.active{
+      color:#fff;
+      border-color:transparent;
+      background:linear-gradient(135deg,var(--primary),var(--secondary));
+      box-shadow:0 8px 20px rgba(124,58,237,.22);
+    }
+
+    .template-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin:22px 0;
+    }
+
+    .template-btn{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.9);
+      padding:10px 14px;
+      border-radius:14px;
+      font-weight:800;
+      font-size:13.5px;
+      cursor:pointer;
+      color:var(--text);
+      transition:.2s ease;
+      box-shadow:var(--soft-shadow);
+    }
+    .template-btn:hover{transform:translateY(-2px);border-color:var(--primary)}
+
+    .section-title{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      margin:8px 0 14px;
+    }
+
+    .section-title h2{margin:0;font-size:22px}
+    .section-title p{margin:0;color:var(--muted);font-size:14px}
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:18px;
+    }
+
+    .card{
+      position:relative;
+      overflow:hidden;
+      background:var(--panel);
+      border:1px solid rgba(218,224,241,.9);
+      border-radius:22px;
+      padding:19px;
+      box-shadow:var(--soft-shadow);
+      backdrop-filter:blur(10px);
+      transition:transform .2s ease, box-shadow .2s ease;
+    }
+    .card:hover{
+      transform:translateY(-2px);
+      box-shadow:0 16px 34px rgba(57,45,120,.11);
+    }
+
+    .card::before{
+      content:"";
+      position:absolute;
+      left:0;top:0;right:0;height:6px;
+      background:linear-gradient(90deg,var(--primary),var(--secondary),var(--accent),var(--tertiary));
+    }
+
+    .tone-a{background:linear-gradient(180deg,rgba(247,243,255,.98),rgba(255,255,255,.92))}
+    .tone-b{background:linear-gradient(180deg,rgba(255,241,248,.98),rgba(255,255,255,.92))}
+    .tone-c{background:linear-gradient(180deg,rgba(238,251,255,.98),rgba(255,255,255,.92))}
+    .tone-d{background:linear-gradient(180deg,rgba(255,249,234,.98),rgba(255,255,255,.92))}
+
+    .full{grid-column:1/-1}
+
+    label{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      margin-bottom:9px;
+      font-weight:800;
+      font-size:15px;
+    }
+
+    .num{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:29px;height:29px;
+      border-radius:50%;
+      color:#fff;
+      background:linear-gradient(135deg,var(--primary),var(--secondary));
+      box-shadow:0 7px 17px rgba(124,58,237,.23);
+      font-size:13px;
+      flex:0 0 29px;
+    }
+
+    .hint{
+      margin:8px 0 0;
+      color:var(--muted);
+      font-size:13.5px;
+      line-height:1.48;
+    }
+
+    .info-tip{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:16px;height:16px;
+      border-radius:50%;
+      background:rgba(124,58,237,.14);
+      color:var(--primary);
+      font-size:11px;
+      font-weight:800;
+      margin-left:6px;
+      cursor:help;
+      vertical-align:middle;
+    }
+
+    textarea,select,input{
+      width:100%;
+      border:1px solid var(--line);
+      border-radius:15px;
+      padding:12px 13px;
+      font:inherit;
+      color:var(--text);
+      background:rgba(255,255,255,.97);
+      transition:border-color .18s ease, box-shadow .18s ease;
+    }
+    textarea{resize:vertical;min-height:98px;line-height:1.48}
+    textarea:focus,select:focus,input:focus{
+      outline:none;
+      border-color:var(--primary);
+      box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 16%,transparent);
+    }
+
+    details summary{
+      cursor:pointer;
+      list-style:none;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-weight:800;
+      font-size:16px;
+    }
+    details summary::-webkit-details-marker{display:none}
+
+    .optional-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:18px;
+      margin-top:18px;
+    }
+
+    .actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      margin:24px 0;
+    }
+
+    button.action{
+      border:none;
+      border-radius:15px;
+      padding:12px 17px;
+      font-weight:850;
+      cursor:pointer;
+      transition:transform .2s ease, box-shadow .2s ease;
+      box-shadow:0 10px 22px rgba(57,45,120,.08);
+    }
+    button.action:hover{transform:translateY(-2px)}
+    .primary{color:#fff;background:linear-gradient(135deg,var(--primary),var(--secondary))}
+    .copy{color:#fff;background:linear-gradient(135deg,var(--tertiary),#3b82f6)}
+    .example{background:linear-gradient(135deg,#f43f5e,#fb923c,#facc15,#22c55e,#06b6d4,#8b5cf6);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+    .reset{background:linear-gradient(135deg,#f2eaff,#fff);color:var(--text)}
+
+    .dashboard{
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      gap:14px;
+      margin-bottom:16px;
+    }
+
+    .metric{
+      padding:14px;
+      border-radius:18px;
+      border:1px solid rgba(220,226,242,.9);
+      background:rgba(255,255,255,.86);
+    }
+    .metric span{display:block;color:var(--muted);font-size:12.5px;margin-bottom:5px}
+    .metric strong{font-size:22px}
+
+    .progress-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      margin-bottom:10px;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:7px 12px;
+      border-radius:999px;
+      background:#fff3cd;
+      color:#855b00;
+      font-weight:850;
+      font-size:13px;
+      border:1px solid rgba(234,179,8,.28);
+    }
+    .badge.ready{
+      background:#dcfce7;
+      color:#166534;
+      border-color:rgba(34,197,94,.28);
+    }
+
+    .track{
+      height:12px;
+      border-radius:999px;
+      background:#eceff8;
+      overflow:hidden;
+      margin-bottom:17px;
+    }
+    .bar{
+      width:10%;height:100%;border-radius:999px;
+      background:linear-gradient(90deg,var(--primary),var(--secondary),var(--accent),var(--tertiary));
+      transition:width .25s ease;
+    }
+
+    #output{
+      min-height:450px;
+      background:linear-gradient(180deg,#fff,#fbf9ff);
+      border-color:#ded9f5;
+    }
+
+    .tips{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:12px;
+      margin-top:14px;
+    }
+    .tip{
+      padding:13px;
+      border-radius:16px;
+      background:rgba(255,255,255,.76);
+      border:1px solid rgba(221,226,241,.92);
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.45;
+    }
+
+    #message{min-height:22px;color:var(--muted);margin:10px 0 0}
+    .error{color:var(--danger)!important}
+
+    footer{
+      margin-top:24px;
+      text-align:center;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+
+    .dof-panel{
+      grid-column:1/-1;
+      padding:16px;
+      border:1px solid rgba(218,224,241,.95);
+      border-radius:18px;
+      background:linear-gradient(135deg,rgba(243,238,255,.92),rgba(236,252,255,.88));
+    }
+    .dof-panel h3{margin:0 0 5px;font-size:17px}
+    .dof-panel > p{margin:0 0 14px;color:var(--muted);font-size:13.5px;line-height:1.45}
+    .dof-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:16px;
+    }
+    .range-row{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:10px;
+      align-items:center;
+      margin-top:10px;
+    }
+    .range-row input[type="range"]{
+      padding:0;
+      accent-color:var(--primary);
+    }
+    .range-value{
+      min-width:44px;
+      text-align:center;
+      padding:5px 8px;
+      border-radius:999px;
+      background:#fff;
+      border:1px solid var(--line);
+      font-weight:850;
+      font-size:13px;
+    }
+    .dof-summary{
+      margin-top:12px;
+      padding:12px 13px;
+      border-radius:14px;
+      background:rgba(255,255,255,.78);
+      border:1px solid rgba(218,224,241,.92);
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.5;
+    }
+
+    .modal-overlay{
+      display:none;
+      position:fixed;
+      inset:0;
+      background:rgba(15,17,35,.55);
+      align-items:center;
+      justify-content:center;
+      z-index:50;
+      padding:20px;
+    }
+    .modal-overlay.open{display:flex}
+    .modal-box{
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:20px;
+      padding:22px;
+      width:min(420px,100%);
+      box-shadow:var(--shadow);
+    }
+    .modal-box h3{margin:0 0 12px;font-size:17px;color:var(--text)}
+    .modal-actions{
+      display:flex;
+      justify-content:flex-end;
+      gap:10px;
+      margin-top:14px;
+    }
+
+    .scenery-toggle{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin:18px 0;
+    }
+    .scenery-toggle input{
+      width:auto;
+      flex:0 0 auto;
+      accent-color:var(--primary);
+      height:20px;
+      width:20px;
+    }
+    .scenery-toggle label{
+      margin:0;
+      font-size:14.5px;
+      font-weight:700;
+    }
+    textarea:disabled,select:disabled,input:disabled{
+      opacity:.5;
+      cursor:not-allowed;
+      background:rgba(120,120,140,.08);
+    }
+
+    @media (max-width:850px){
+      .hero-grid{grid-template-columns:1fr}
+      .hero-side{grid-template-columns:repeat(3,1fr)}
+      .dashboard,.tips{grid-template-columns:1fr}
+      .dof-grid{grid-template-columns:1fr}
+    }
+
+    @media (max-width:760px){
+      .grid,.optional-grid{grid-template-columns:1fr}
+      .full{grid-column:auto}
+      .wrap{width:min(100% - 18px,1160px);margin-top:12px}
+      .hero{padding:23px}
+      .hero-side{grid-template-columns:1fr}
+      .actions button{flex:1 1 calc(50% - 12px)}
+      .toolbar{align-items:flex-start}
+    }
+  </style>
+</head>
+<body data-theme="aurora">
+  <main class="wrap">
+    <section class="hero">
+      <div class="orb one"></div>
+      <div class="orb two"></div>
+      <div class="orb three"></div>
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">✨ Gen AI Image Creation Tool</div>
+          <h1>EK Image Prompt Builder App</h1>
+          <p>Turn rough notes into a clearer, more detailed image prompt. Control foreground and background blur, improve common English issues and build a stronger prompt for accurate image generation.</p>
+        </div>
+        <div class="hero-side">
+          <div class="hero-stat"><strong>10</strong><span>essential prompt elements</span></div>
+          <div class="hero-stat"><strong>Built-in</strong><span>English clean-up included</span></div>
+          <div class="hero-stat"><strong>1 click</strong><span>to generate a full prompt</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <div class="toolbar-copy">
+        Complete the required fields using simple words or rough notes. The app will clean common English issues and build a highly detailed prompt. No API key, login or extra setup is required.
+      </div>
+      <div class="theme-picker" aria-label="Choose colour theme">
+        <button class="theme-btn active" data-theme="aurora" type="button">🌈 Aurora</button>
+        <button class="theme-btn" data-theme="sunset" type="button">🌅 Sunset</button>
+        <button class="theme-btn" data-theme="ocean" type="button">🌊 Ocean</button>
+        <button class="theme-btn" data-theme="silver" type="button">🥈 Silver</button>
+        <button class="theme-btn" data-theme="dark" type="button">🌙 Dark</button>
+      </div>
+    </section>
+
+    <div class="section-title">
+      <div>
+        <h2>🧪 Try an example</h2>
+        <p>Load a complete finished example, subject, action, background, technical settings and all, ready to generate straight away.</p>
+      </div>
+    </div>
+    <div class="template-row">
+      <button class="template-btn" type="button" data-example="0">🍜 Chef, photorealistic</button>
+      <button class="template-btn" type="button" data-example="1">🥾 Hiker, editorial</button>
+      <button class="template-btn" type="button" data-example="2">👟 Product shot</button>
+      <button class="template-btn" type="button" data-example="3">💼 Business headshot</button>
+      <button class="template-btn" type="button" data-example="4">🧸 3D animation kid</button>
+      <button class="template-btn" type="button" data-example="5">⚡ Anime action</button>
+      <button class="template-btn" type="button" data-example="6">🎨 Watercolour fisherman</button>
+      <button class="template-btn" type="button" data-example="7">🐱 Girl & Persian cat</button>
+      <button id="resetTop" class="action reset" type="button">↻ Reset</button>
+    </div>
+
+    <div class="section-title">
+      <div>
+        <h2>Build your image idea</h2>
+        <p id="requiredFieldsCopy">Complete all ten required fields.</p>
+      </div>
+    </div>
+
+    <div class="card full tone-a scenery-toggle">
+      <input id="noSubjectToggle" type="checkbox" />
+      <label for="noSubjectToggle">🏞️ This is a scenery or environment image with no main person, animal or character. Subject and Action become optional.</label>
+    </div>
+
+    <section class="grid">
+      <div class="card tone-a">
+        <label for="subject"><span class="num">1</span>👤 Subject *</label>
+        <textarea id="subject" placeholder="Example: A confident female broadcast presenter in her early thirties, wearing a tailored navy suit"></textarea>
+        <p class="hint">Include appearance, age, clothing and expression when relevant.</p>
+      </div>
+
+      <div class="card tone-b">
+        <label for="action"><span class="num">2</span>🎬 Action *</label>
+        <textarea id="action" placeholder="Example: presenting the evening news while looking directly at the camera"></textarea>
+        <p class="hint">Describe the movement, pose, gesture or interaction.</p>
+      </div>
+
+      <div class="card tone-c">
+        <label for="background"><span class="num">3</span>🌆 Background *</label>
+        <textarea id="background" placeholder="Example: a modern television studio with LED screens and a Singapore skyline"></textarea>
+        <p class="hint">Add location, environment, weather, props and background activity.</p>
+      </div>
+
+      <div class="card tone-d">
+        <label for="time"><span class="num">4</span>🕒 Time of day *</label>
+        <select id="time">
+          <option value="">Choose a time</option>
+          <option>Early morning</option>
+          <option>Morning</option>
+          <option>Midday</option>
+          <option>Afternoon</option>
+          <option>Late afternoon</option>
+          <option>Golden hour</option>
+          <option>Sunset</option>
+          <option>Evening</option>
+          <option>Blue hour</option>
+          <option>Night</option>
+          <option>Late night</option>
+        </select>
+      </div>
+
+      <div class="card tone-a">
+        <label for="camera"><span class="num">5</span>📷 Camera angle *<span class="info-tip" title="This is where the camera is positioned relative to the subject, for example, at eye level, looking up, or from behind.">?</span></label>
+        <select id="camera">
+          <option value="">Choose a camera angle</option>
+          <option>Eye-level angle</option>
+          <option>Low-angle view</option>
+          <option>High-angle view</option>
+          <option>Bird's-eye view</option>
+          <option>Worm's-eye view</option>
+          <option>Over-the-shoulder angle</option>
+          <option>Three-quarter angle</option>
+          <option>Side profile</option>
+          <option>Back view</option>
+          <option>Three-quarter back angle</option>
+          <option>Flat lay</option>
+          <option>Dutch angle</option>
+          <option>Front-facing symmetrical angle</option>
+        </select>
+      </div>
+
+      <div class="card tone-b">
+        <label for="shot"><span class="num">6</span>🖼️ Shot size *<span class="info-tip" title="This is how much of the subject is visible in the frame, from a wide establishing shot down to a tight close-up.">?</span></label>
+        <select id="shot">
+          <option value="">Choose a shot size</option>
+          <option>Extreme wide shot</option>
+          <option>Wide shot</option>
+          <option>Wide shot showing the full body</option>
+          <option>Medium full shot from the knee up</option>
+          <option>Medium shot from the waist up</option>
+          <option>Medium close-up from the chest up</option>
+          <option>Close-up from the shoulder up</option>
+          <option>Close-up</option>
+          <option>Big close-up</option>
+          <option>Extreme close-up</option>
+        </select>
+      </div>
+
+      <div class="card tone-c">
+        <label for="lighting"><span class="num">7</span>💡 Lighting *<span class="info-tip" title="This is where the light comes from and how soft or hard it feels, it has a big effect on mood.">?</span></label>
+        <select id="lighting">
+          <option value="">Choose a lighting style</option>
+          <option>Soft natural window light</option>
+          <option>Bright natural daylight</option>
+          <option>Soft flattering studio lighting</option>
+          <option>Professional three-point lighting</option>
+          <option>Dramatic cinematic lighting</option>
+          <option>Warm golden-hour sunlight</option>
+          <option>Cool moonlight</option>
+          <option>Strong backlight with rim lighting</option>
+          <option>Colourful neon lighting</option>
+          <option>Bright even commercial lighting</option>
+          <option>Silhouette lighting against a bright background</option>
+          <option>Soft overcast diffused light</option>
+          <option>Warm candlelight or firelight</option>
+        </select>
+      </div>
+
+      <div class="card tone-d">
+        <label for="mood"><span class="num">8</span>😊 Mood *</label>
+        <select id="mood">
+          <option value="">Choose a mood</option>
+          <option>Warm, joyful and welcoming</option>
+          <option>Professional, confident and trustworthy</option>
+          <option>Calm, peaceful and reflective</option>
+          <option>Dramatic, intense and suspenseful</option>
+          <option>Energetic, colourful and playful</option>
+          <option>Mysterious and atmospheric</option>
+          <option>Sentimental, hopeful and uplifting</option>
+          <option>Luxurious, elegant and sophisticated</option>
+          <option>Nostalgic and wistful</option>
+          <option>Chaotic and tense</option>
+          <option>Serene and minimalist</option>
+        </select>
+      </div>
+
+      <div class="card tone-a">
+        <label for="ratio"><span class="num">9</span>📐 Aspect ratio *</label>
+        <select id="ratio">
+          <option selected>16:9 landscape</option>
+          <option>1:1 square</option>
+          <option>4:5 portrait</option>
+          <option>3:2 landscape</option>
+          <option>2:3 portrait</option>
+          <option>9:16 vertical</option>
+          <option>21:9 cinematic widescreen</option>
+          <option>8:11 poster</option>
+          <option value="Other">Other (type your own)</option>
+        </select>
+      </div>
+
+      <div class="card tone-b">
+        <label for="style"><span class="num">10</span>🎨 Image style *</label>
+        <select id="style">
+          <option value="">Choose an image style</option>
+          <option>Photorealistic photography</option>
+          <option>Cinematic photorealism</option>
+          <option>Editorial photography</option>
+          <option>Commercial advertising photography</option>
+          <option>Documentary photography</option>
+          <option>Pixar-inspired 3D animation</option>
+          <option>Stylised 3D animation</option>
+          <option>Colourful 2D animation</option>
+          <option>Japanese anime</option>
+          <option>Watercolour illustration</option>
+          <option>Digital painting</option>
+          <option>Comic-book illustration</option>
+          <option>Clean vector illustration</option>
+          <option>Infographic</option>
+          <option value="Other">Other (type your own)</option>
+        </select>
+      </div>
+
+
+      <details class="card full tone-c" open>
+        <summary>✨ Optional details for stronger results</summary>
+        <div class="optional-grid">
+          <div>
+            <label for="details">Extra visual details</label>
+            <textarea id="details" placeholder="Clothing, colours, facial expression, props, weather, textures or important objects"></textarea>
+          </div>
+          <div>
+            <label for="composition">Composition</label>
+            <textarea id="composition" placeholder="Example: subject on the left third with negative space on the right"></textarea>
+          </div>
+          <div>
+            <label for="avoid">Things to avoid</label>
+            <textarea id="avoid" placeholder="Example: distorted hands, extra fingers, text, logos and clutter"></textarea>
+          </div>
+          <div>
+            <label for="quality">Image quality</label>
+            <select id="quality">
+              <option>High-quality, clean and detailed</option>
+              <option>Premium commercial quality</option>
+              <option>Cinematic production quality</option>
+              <option>Highly detailed concept art</option>
+              <option>Clean textbook-quality illustration</option>
+              <option>Simple and minimal</option>
+            </select>
+          </div>
+
+          <div class="dof-panel">
+            <h3>🔍 Depth of field and blur control</h3>
+            <p>Choose where the sharpest focus should be, then adjust foreground and background blurriness independently.</p>
+            <div class="dof-grid">
+              <div>
+                <label for="focusTarget">Primary focus area<span class="info-tip" title="This is what the sharpest, most in-focus part of the image should be. Everything else gets blurred relative to it.">?</span></label>
+                <select id="focusTarget">
+                  <option>Main subject</option>
+                  <option>Foreground subject or object</option>
+                  <option>Background subject or environment</option>
+                  <option>Everything from foreground to background</option>
+                </select>
+              </div>
+              <div>
+                <label for="aperture">Suggested aperture look<span class="info-tip" title="A lower f-number (like f/1.4) means a blurrier background and sharper subject. A higher f-number (like f/11) keeps almost everything in focus. Leave on Automatic if unsure.">?</span></label>
+                <select id="aperture">
+                  <option value="auto">Automatic based on blur settings</option>
+                  <option value="f/1.4">f/1.4, extremely shallow depth of field</option>
+                  <option value="f/2">f/2, very shallow depth of field</option>
+                  <option value="f/2.8">f/2.8, shallow depth of field</option>
+                  <option value="f/4">f/4, moderate depth of field</option>
+                  <option value="f/5.6">f/5.6, balanced depth of field</option>
+                  <option value="f/8">f/8, deep depth of field</option>
+                  <option value="f/11">f/11, very deep depth of field</option>
+                </select>
+              </div>
+              <div>
+                <label for="foregroundBlur">Foreground blur</label>
+                <div class="range-row">
+                  <input id="foregroundBlur" type="range" min="0" max="100" value="10" />
+                  <span id="foregroundBlurValue" class="range-value">10%</span>
+                </div>
+              </div>
+              <div>
+                <label for="backgroundBlur">Background blur</label>
+                <div class="range-row">
+                  <input id="backgroundBlur" type="range" min="0" max="100" value="45" />
+                  <span id="backgroundBlurValue" class="range-value">45%</span>
+                </div>
+              </div>
+            </div>
+            <div id="dofSummary" class="dof-summary">Main subject in sharp focus, foreground almost sharp, background moderately blurred.</div>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <div class="actions">
+      <button id="generate" class="action primary" type="button">✨ Generate Prompt</button>
+      <button id="copy" class="action copy" type="button">📋 Copy Prompt</button>
+      <button id="export" class="action copy" type="button">⬇️ Export as .txt</button>
+      <button id="example" class="action example" type="button">🎲 Surprise Me</button>
+      <button id="reset" class="action reset" type="button">↻ Reset</button>
+    </div>
+
+    <section class="card">
+      <div class="progress-head">
+        <div>
+          <h2 style="margin:0 0 5px">🌟 Your Improved Detailed Image Prompt</h2>
+          <div id="progressText" class="hint">1 of 10 required fields completed</div>
+        </div>
+        <span id="badge" class="badge">Incomplete</span>
+      </div>
+
+      <div class="track"><div id="progressBar" class="bar"></div></div>
+
+      <div class="dashboard">
+        <div class="metric"><span>Required fields</span><strong id="metricFields">1/10</strong></div>
+        <div class="metric"><span>Prompt strength</span><strong id="metricStrength">Basic</strong></div>
+        <div class="metric"><span>Word count</span><strong id="metricWords">0</strong></div>
+      </div>
+
+      <textarea id="output" readonly placeholder="Complete all required fields, then click Generate Prompt."></textarea>
+
+      <div class="tips">
+        <div class="tip">✍️ Rough notes are acceptable. The app will clean common spelling and sentence issues.</div>
+        <div class="tip">🔍 Control foreground and background blur separately for a more intentional depth-of-field effect.</div>
+      </div>
+
+      <p id="message"></p>
+    </section>
+
+    <footer>A simple browser-based classroom app for better English and more detailed image prompts.<br><a id="trainerAccess" href="#" style="color:inherit;opacity:.55;font-size:12px;text-decoration:underline;">Trainer access</a></footer>
+  </main>
+
+  <div id="otherModalOverlay" class="modal-overlay">
+    <div class="modal-box">
+      <h3 id="otherModalTitle">Enter a custom value</h3>
+      <input id="otherModalInput" type="text" placeholder="Type your own value" />
+      <div class="modal-actions">
+        <button id="otherModalCancel" class="action reset" type="button">Cancel</button>
+        <button id="otherModalConfirm" class="action primary" type="button">Use this</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ids=['subject','action','background','time','camera','shot','lighting','mood','ratio','style'];
+    const f=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)]));
+    const details=document.getElementById('details');
+    const composition=document.getElementById('composition');
+    const avoid=document.getElementById('avoid');
+    const quality=document.getElementById('quality');
+    const output=document.getElementById('output');
+    const message=document.getElementById('message');
+    const progressText=document.getElementById('progressText');
+    const progressBar=document.getElementById('progressBar');
+    const badge=document.getElementById('badge');
+    const metricFields=document.getElementById('metricFields');
+    const metricStrength=document.getElementById('metricStrength');
+    const metricWords=document.getElementById('metricWords');
+    const noSubjectToggle=document.getElementById('noSubjectToggle');
+    const requiredFieldsCopy=document.getElementById('requiredFieldsCopy');
+    const otherModalOverlay=document.getElementById('otherModalOverlay');
+    const otherModalTitle=document.getElementById('otherModalTitle');
+    const otherModalInput=document.getElementById('otherModalInput');
+    const otherModalCancel=document.getElementById('otherModalCancel');
+    const otherModalConfirm=document.getElementById('otherModalConfirm');
+    const lastSelectValue=new WeakMap();
+    let otherModalTarget=null;
+    let otherModalFallback='';
+
+    const focusTarget=document.getElementById('focusTarget');
+    const aperture=document.getElementById('aperture');
+    const foregroundBlur=document.getElementById('foregroundBlur');
+    const backgroundBlur=document.getElementById('backgroundBlur');
+    const foregroundBlurValue=document.getElementById('foregroundBlurValue');
+    const backgroundBlurValue=document.getElementById('backgroundBlurValue');
+    const dofSummary=document.getElementById('dofSummary');
+
+
+    const timeText={
+      'Early morning':'Set the scene in the early morning, with fresh gentle light, subtle cool tones and a peaceful atmosphere before the day becomes busy.',
+      'Morning':'Set the scene in the morning, with clean refreshing daylight, natural colours and clear visibility.',
+      'Midday':'Set the scene around midday, with bright overhead daylight, crisp visibility and clearly defined environmental details.',
+      'Afternoon':'Set the scene in the afternoon, with mature daylight, balanced colour and gently directional shadows.',
+      'Late afternoon':'Set the scene in the late afternoon, with warmer directional light, longer shadows and a relaxed atmosphere.',
+      'Golden hour':'Capture the scene during golden hour, with low-angle sunlight, warm highlights, long soft shadows and a rich cinematic glow.',
+      'Sunset':'Set the scene at sunset, with warm orange and pink tones, dramatic sky colours and soft fading light.',
+      'Evening':'Set the scene in the evening, with fading ambient light and a believable mixture of natural and practical illumination.',
+      'Blue hour':'Capture the scene during blue hour, with deep blue ambient tones, gentle contrast and glowing practical lights.',
+      'Night':'Set the scene at night, with deep surrounding tones, controlled highlights and visible practical or environmental light sources.',
+      'Late night':'Set the scene late at night, with a quiet atmosphere, deep shadows and carefully controlled pools of light.'
+    };
+
+    const cameraText={
+      'Eye-level angle':'Position the camera at eye level to create a natural, direct and relatable perspective.',
+      'Low-angle view':'Position the camera below the subject, looking upward, to create a stronger sense of height, confidence and power.',
+      'High-angle view':'Position the camera above the subject, looking downward, to reveal more of the environment and create a slightly vulnerable perspective.',
+      "Bird's-eye view":'Use a bird’s-eye perspective directly above the scene to emphasise layout, patterns and spatial relationships.',
+      "Worm's-eye view":'Place the camera close to ground level and look upward to create a dramatic sense of scale and height.',
+      'Over-the-shoulder angle':'Use an over-the-shoulder angle, keeping part of the foreground figure visible to create depth and a clear point of view.',
+      'Three-quarter angle':'Use a three-quarter angle to reveal depth and dimensionality while keeping the subject’s face and expression visible.',
+      'Side profile':'Use a clean side-profile angle that clearly shows the subject’s outline, direction of attention and movement.',
+      'Back view':'Position the camera directly behind the subject, showing their back, posture and what they are facing, while keeping the face hidden or only partially visible.',
+      'Three-quarter back angle':'Position the camera slightly to one side and behind the subject, revealing the back and part of the profile while keeping a strong sense of depth.',
+      'Flat lay':'Use a flat lay camera angle, shooting directly from above onto a flat surface, to clearly display the arrangement of the subject and surrounding objects.',
+      'Dutch angle':'Use a controlled Dutch angle to introduce visual tension, energy and an intentionally unsettled feeling.',
+      'Front-facing symmetrical angle':'Use a front-facing symmetrical angle with balanced visual weight on both sides of the frame.'
+    };
+
+    const shotText={
+      'Extreme wide shot':'Use an extreme wide shot to establish the full environment and show the subject as part of the larger setting.',
+      'Wide shot':'Use a wide shot that captures the full scene or environment clearly. Ideal for scenery, landscapes or settings with no main person, animal or character subject.',
+      'Wide shot showing the full body':'Use a wide shot that clearly shows the subject from head to toe while retaining enough surrounding space to understand the environment.',
+      'Medium full shot from the knee up':'Use a medium full shot framed from approximately the knee up, showing most of the subject’s body and pose while retaining some environmental context.',
+      'Medium shot from the waist up':'Use a medium shot framed from approximately the waist up, allowing the pose, gesture and facial expression to remain clear.',
+      'Medium close-up from the chest up':'Use a medium close-up framed from the chest up, giving priority to facial expression while retaining some environmental context.',
+      'Close-up from the shoulder up':'Use a close-up framed from the shoulders up, keeping strong focus on the face and expression while still showing the neckline and shoulders.',
+      'Close-up':'Use a close-up that draws attention to the subject’s expression, texture and important visual details.',
+      'Big close-up':'Use a big close-up that strongly emphasises the face, expression and fine facial details.',
+      'Extreme close-up':'Use an extreme close-up to isolate a precise facial feature, object detail or texture.'
+    };
+
+    function lightingExpansion(v){
+      const x=v.toLowerCase();
+      if(x.includes('silhouette')) return 'Expose for the bright background so the subject reads as a strong, clean silhouette, with a defined edge and minimal visible surface detail.';
+      if(x.includes('overcast')) return 'Use flat, evenly diffused daylight with soft, almost invisible shadows and gentle, true-to-life colour.';
+      if(x.includes('candlelight')||x.includes('firelight')) return 'Use warm, flickering, low-level light with a strong falloff, deep ambient shadows and a cosy, intimate glow on nearby surfaces.';
+      if(x.includes('soft')||x.includes('flattering')) return 'Use broad, diffused illumination with gentle shadow transitions, flattering facial modelling and controlled highlights.';
+      if(x.includes('three-point')) return 'Use a balanced key light, subtle fill light and controlled backlight to separate the subject clearly from the background.';
+      if(x.includes('dramatic')) return 'Create strong dimensional modelling with deliberate contrast, controlled highlights and deep but readable shadows.';
+      if(x.includes('backlight')||x.includes('rim')) return 'Create a defined edge of light around the subject while maintaining enough frontal detail for clarity.';
+      if(x.includes('neon')) return 'Allow coloured light to reflect naturally on skin, clothing and surrounding surfaces while keeping important features readable.';
+      if(x.includes('natural')||x.includes('daylight')) return 'Keep the light believable and motivated by the environment, with realistic fall-off and consistent shadow direction.';
+      return 'Shape the light carefully across the subject and environment, preserving readable highlights, controlled shadows and natural background separation.';
+    }
+
+    function styleExpansion(v){
+      const x=v.toLowerCase();
+      if(x.includes('photoreal')) return 'Render realistic anatomy, natural skin texture, believable materials, accurate reflections, fine environmental detail and physically convincing light behaviour.';
+      if(x.includes('editorial')) return 'Use a polished editorial visual language with refined styling, purposeful composition, natural expressions and magazine-quality detail.';
+      if(x.includes('commercial')) return 'Create a premium advertising finish with immaculate styling, strong visual hierarchy, controlled lighting and highly polished detail.';
+      if(x.includes('documentary')) return 'Keep the image authentic and observational, with believable imperfections, natural expressions and an unstaged sense of reality.';
+      if(x.includes('pixar')) return 'Use expressive stylised characters, rounded forms, detailed 3D materials, appealing facial expressions and polished animated-feature lighting.';
+      if(x.includes('3d')) return 'Use dimensional character modelling, detailed materials, realistic depth, soft global illumination and polished 3D rendering.';
+      if(x.includes('2d')) return 'Use clean illustrated shapes, expressive poses, strong silhouettes, appealing colour design and polished 2D animation styling.';
+      if(x.includes('anime')) return 'Use refined Japanese anime character design, expressive features, clean linework, detailed backgrounds and cinematic animated lighting.';
+      if(x.includes('watercolour')) return 'Use delicate brush textures, translucent colour washes, soft pigment variation and an elegant hand-painted appearance.';
+      if(x.includes('vector')) return 'Use crisp vector shapes, clean outlines, simplified forms, consistent spacing and a clear modern graphic style.';
+      if(x.includes('infographic')) return 'Use a clean educational illustration style with accurate visual information, organised spacing, clear hierarchy and professional presentation.';
+      return 'Apply the selected visual style consistently across the subject, environment, textures, colours and lighting.';
+    }
+
+    const spellingFixes={
+      'hppily':'happily','hapily':'happily','restuarant':'restaurant','resturant':'restaurant',
+      'beatiful':'beautiful','beautifull':'beautiful','handsomee':'handsome','wich':'which',
+      'becuase':'because','seperate':'separate','definately':'definitely','enviroment':'environment',
+      'colourfull':'colourful','profesional':'professional','cinamatic':'cinematic',
+      'realistical':'realistic','photorealisim':'photorealism','photorealitic':'photorealistic',
+      'backgroud':'background','lightining':'lighting','flourescent':'fluorescent',
+      'restraunt':'restaurant','coffe':'coffee','oragne':'orange','burgar':'burger',
+      'acheive':'achieve','recieve':'receive','recieved':'received','recieveing':'receiving',
+      'wierd':'weird','freind':'friend','freinds':'friends','beleive':'believe',
+      'greatful':'grateful','existance':'existence','occassion':'occasion','occurence':'occurrence',
+      'arguement':'argument','calender':'calendar','embarass':'embarrass','tommorow':'tomorrow',
+      'untill':'until','begining':'beginning','sucessful':'successful','priviledge':'privilege',
+      'neccessary':'necessary','publically':'publicly','comming':'coming','similiar':'similar',
+      'similer':'similar','thier':'their','apparant':'apparent','concious':'conscious',
+      'independant':'independent','liesure':'leisure','maintainance':'maintenance',
+      'noticable':'noticeable','persistant':'persistent','posession':'possession',
+      'prefered':'preferred','relevent':'relevant','rythm':'rhythm','sieze':'seize',
+      'tendancy':'tendency','truely':'truly','adress':'address','accross':'across',
+      'agressive':'aggressive','appearence':'appearance','athelete':'athlete',
+      'basicly':'basically','camoflage':'camouflage','catagory':'category',
+      'changable':'changeable','collegue':'colleague','commitee':'committee',
+      'comparision':'comparison','completly':'completely','dissapoint':'disappoint',
+      'finaly':'finally','goverment':'government','grammer':'grammar','happend':'happened',
+      'immediatly':'immediately','intelligance':'intelligence','jewelery':'jewellery',
+      'knowlege':'knowledge','mispell':'misspell','ocasion':'occasion','personel':'personnel',
+      'potatoe':'potato','presance':'presence','rememberance':'remembrance',
+      'resistence':'resistance','sincerly':'sincerely','speach':'speech','suprise':'surprise',
+      'temperture':'temperature','tounge':'tongue','unforseen':'unforeseen',
+      'unfortunatly':'unfortunately','vaccuum':'vacuum','writting':'writing',
+      'definetly':'definitely','thankyou':'thank you','alot':'a lot','infront':'in front',
+      'peice':'piece','elegent':'elegant','vissible':'visible','skratch':'scratch',
+      'wieght':'weight','recieves':'receives','glases':'glasses','feirce':'fierce'
+    };
+
+    const properWords={
+      'chinese':'Chinese','japanese':'Japanese','korean':'Korean','singaporean':'Singaporean',
+      'malay':'Malay','indian':'Indian','thai':'Thai','vietnamese':'Vietnamese',
+      'singapore':'Singapore','hong kong':'Hong Kong','burger king':'Burger King',
+      'mcdonalds':"McDonald's",'mcdonald’s':"McDonald's",'starbucks':'Starbucks',
+      'pixar':'Pixar','ikea':'IKEA','toshiba':'Toshiba',
+      'french':'French','german':'German','american':'American','british':'British',
+      'italian':'Italian','spanish':'Spanish','filipino':'Filipino','indonesian':'Indonesian',
+      'brazilian':'Brazilian','mexican':'Mexican','african':'African','european':'European',
+      'asian':'Asian','australian':'Australian','canadian':'Canadian','english':'English',
+      'marina bay sands':'Marina Bay Sands','sentosa':'Sentosa','orchard road':'Orchard Road',
+      'gardens by the bay':'Gardens by the Bay','changi airport':'Changi Airport',
+      'nike':'Nike','adidas':'Adidas','apple':'Apple','samsung':'Samsung','disney':'Disney',
+      'coca cola':'Coca-Cola','kfc':'KFC','netflix':'Netflix'
+    };
+
+    function basicClean(value){
+      let s=(value||'').trim();
+      if(!s) return '';
+      s=s.replace(/[“”]/g,'"').replace(/[‘’]/g,"'");
+      s=s.replace(/\s+/g,' ').replace(/\s+([,.;:!?])/g,'$1').replace(/([,.;:!?])(?=[A-Za-z])/g,'$1 ');
+      s=s.replace(/\s*&\s*/g,' and ').replace(/\bw\//gi,'with ');
+      Object.entries(spellingFixes).forEach(([wrong,right])=>{
+        s=s.replace(new RegExp('\\b'+wrong+'\\b','gi'),right);
+      });
+      Object.entries(properWords).sort((a,b)=>b[0].length-a[0].length).forEach(([word,correct])=>{
+        s=s.replace(new RegExp('\\b'+word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','gi'),correct);
+      });
+      s=s.replace(/\b(\d{1,3})\s*years?\s*old\b/gi,'$1-year-old');
+      s=s.replace(/\bhigh heel shoes\b/gi,'high-heeled shoes');
+      s=s.replace(/\bt shirt\b/gi,'T-shirt');
+      s=s.replace(/\btee shirt\b/gi,'T-shirt');
+      s=s.replace(/\bfull body\b/gi,'full-body');
+      s=s.replace(/\bclose up\b/gi,'close-up');
+      s=s.replace(/\bwide angle\b/gi,'wide-angle');
+      s=s.replace(/\blong sleeve\b/gi,'long-sleeved');
+      s=s.replace(/\bshort sleeve\b/gi,'short-sleeved');
+      s=s.replace(/\bhigh waist\b/gi,'high-waisted');
+      s=s.replace(/\blow cut\b/gi,'low-cut');
+      s=s.replace(/\bopen toe\b/gi,'open-toed');
+      s=s.replace(/\bpony tail\b/gi,'ponytail');
+      s=s.replace(/\bsun glasses\b/gi,'sunglasses');
+      s=s.replace(/\beye glasses\b/gi,'eyeglasses');
+      s=s.replace(/\bwell lit\b/gi,'well-lit');
+      s=s.replace(/\blow light\b/gi,'low-light');
+      s=s.replace(/\bback drop\b/gi,'backdrop');
+      s=s.replace(/\bfore ground\b/gi,'foreground');
+      s=s.replace(/\bback ground\b/gi,'background');
+      s=s.replace(/\bhalf body\b/gi,'half-body');
+      s=s.replace(/\btop down\b/gi,'top-down');
+      s=s.replace(/\beye level\b/gi,'eye-level');
+      s=s.replace(/\blow angle\b/gi,'low-angle');
+      s=s.replace(/\bhigh angle\b/gi,'high-angle');
+      s=s.replace(/\s*,\s*/g,', ');
+      s=s.replace(/,+/g,',').replace(/\.{2,}/g,'.');
+      return s.replace(/[.\s]+$/,'').trim();
+    }
+
+    function joinNatural(items){
+      const clean=items.map(x=>x.trim()).filter(Boolean);
+      if(clean.length===0) return '';
+      if(clean.length===1) return clean[0];
+      if(clean.length===2) return clean[0]+' and '+clean[1];
+      return clean.slice(0,-1).join(', ')+', and '+clean[clean.length-1];
+    }
+
+    function improveSubject(value){
+      let original=basicClean(value);
+      if(!original) return '';
+      const parts=original.split(',').map(x=>x.trim()).filter(Boolean);
+      let main=parts.shift()||original;
+      const clothing=[];
+      const appearance=[];
+      const other=[];
+      const clothingWords=/\b(dress|shirt|T-shirt|blouse|jacket|coat|suit|uniform|apron|jeans|pants|trousers|skirt|shorts|shoes|heels|boots|sneakers|trainers|hat|cap|robe|gown|tie)\b/i;
+      const appearanceWords=/\b(hair|eyes|beard|moustache|mustache|smile|expression|makeup|skin|face|glasses)\b/i;
+      parts.forEach(p=>{
+        if(clothingWords.test(p)) clothing.push(p);
+        else if(appearanceWords.test(p)) appearance.push(p);
+        else other.push(p);
+      });
+      main=main.replace(/\bwear\b/gi,'wearing').replace(/\bdress in\b/gi,'dressed in');
+      if(!/^(a|an|the|two|three|four|five|six|seven|eight|nine|ten|\d+)\b/i.test(main)){
+        const startsPlural=/\b(couple|people|children|pupils|students|men|women|boys|girls|animals|cats|dogs)\b/i.test(main);
+        main=(startsPlural?'':'a ')+main;
+      }
+      let result=main;
+      if(clothing.length && !/\b(wearing|dressed in)\b/i.test(result)) result+=' wearing '+joinNatural(clothing);
+      else if(clothing.length) result+=', '+joinNatural(clothing);
+      if(appearance.length) result+=', with '+joinNatural(appearance);
+      if(other.length) result+=', '+joinNatural(other);
+      return result.replace(/\ba a\b/gi,'a').replace(/\ban a\b/gi,'a').replace(/\s+/g,' ').trim();
+    }
+
+    function toGerund(word){
+      const irregular={sit:'sitting',run:'running',swim:'swimming',chat:'chatting',lie:'lying',tie:'tying',make:'making',write:'writing',smile:'smiling',dance:'dancing',take:'taking',give:'giving',have:'having',
+        jog:'jogging',skip:'skipping',clap:'clapping',shop:'shopping',stop:'stopping',plan:'planning',
+        wrap:'wrapping',pat:'patting',hug:'hugging',knit:'knitting',drop:'dropping',grab:'grabbing',
+        nod:'nodding',stir:'stirring',pop:'popping',fit:'fitting'};
+      const w=word.toLowerCase();
+      if(irregular[w]) return irregular[w];
+      if(/ing$/.test(w)) return word;
+      if(/ie$/.test(w)) return word.slice(0,-2)+'ying';
+      if(/e$/.test(w) && !/(see|be)$/.test(w)) return word.slice(0,-1)+'ing';
+      return word+'ing';
+    }
+
+    function improveAction(value){
+      let s=basicClean(value);
+      if(!s) return '';
+      s=s.replace(/^the subject\s+(is\s+)?/i,'');
+      const verbs='eat|drink|chat|stand|sit|walk|run|hold|present|prepare|cook|smile|look|talk|read|write|play|teach|demonstrate|point|face|carry|serve|work|pose|watch|use|cut|slice|open|close|dance|sing|ride|drive'+
+        '|jump|climb|paint|draw|build|fix|clean|wash|pour|mix|stir|bake|grill|fry|wave|laugh|cry|shout|whisper|nod'+
+        '|shake|bow|kneel|crawl|swim|dive|float|fly|jog|skate|ski|surf|paddle|row|push|pull|lift|throw|catch|kick'+
+        '|swing|spin|turn|bend|stretch|sleep|type|knock|enter|exit|arrive|wait|search|sketch|photograph|film|record'+
+        '|call|answer|lock|unlock|park|pack|wrap|fold|sweep|organize|arrange|decorate|celebrate|pray|meditate|exercise';
+      s=s.replace(new RegExp('^('+verbs+')\\b','i'),m=>toGerund(m));
+      s=s.replace(new RegExp('([,;]\\s*)('+verbs+')\\b','gi'),(all,p,v)=>p+toGerund(v));
+      s=s.replace(/\bchatting happy\b/gi,'chatting happily');
+      s=s.replace(/\bsmile happy\b/gi,'smiling happily');
+      s=s.replace(/\blook at camera\b/gi,'looking directly at the camera');
+      return s;
+    }
+
+    function improveBackground(value){
+      let s=basicClean(value);
+      if(!s) return '';
+      s=s.replace(/^in\s+/i,'').replace(/^inside\s+/i,'');
+      if(!/^(a|an|the)\b/i.test(s) && !/^[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*$/.test(s)) s='a '+s;
+      return s;
+    }
+
+    function improveList(value){
+      let s=basicClean(value);
+      if(!s) return '';
+      return joinNatural(s.split(',').map(x=>x.trim()).filter(Boolean));
+    }
+
+    function lensText(shot){
+      const map={
+        'Extreme wide shot':'Use a wide-angle lens around 20–24mm to establish the environment while controlling edge distortion.',
+        'Wide shot':'Use a wide-angle lens around 24–28mm to capture the full scene with natural spatial proportions and minimal distortion.',
+        'Wide shot showing the full body':'Use a natural wide lens around 28–35mm, keeping the full body proportionate without excessive perspective distortion.',
+        'Medium full shot from the knee up':'Use a 35–50mm perspective, keeping the pose and body proportions natural from the knee upward.',
+        'Medium shot from the waist up':'Use a natural 50mm perspective with flattering facial proportions.',
+        'Medium close-up from the chest up':'Use a flattering 70–85mm portrait perspective.',
+        'Close-up from the shoulder up':'Use a 70–85mm portrait perspective, framing tightly from the shoulders up with precise focus on the face.',
+        'Close-up':'Use an 85mm portrait perspective with precise focus on the eyes or key detail.',
+        'Big close-up':'Use a tight portrait perspective around 85–105mm with very precise focus.',
+        'Extreme close-up':'Use a macro-style 90–105mm perspective with extremely precise focus on the selected feature or texture.'
+      };
+      return map[shot]||'';
+    }
+
+    function blurDescription(value){
+      const n=Number(value);
+      if(n<=5) return 'completely sharp and clearly readable';
+      if(n<=20) return 'almost sharp with only minimal softness';
+      if(n<=40) return 'gently softened with light separation';
+      if(n<=65) return 'moderately blurred with clear depth separation';
+      if(n<=85) return 'strongly blurred with smooth bokeh';
+      return 'very heavily blurred into soft, abstract bokeh';
+    }
+
+    function automaticAperture(){
+      const average=(Number(foregroundBlur.value)+Number(backgroundBlur.value))/2;
+      if(average>=78) return 'approximately f/1.4 to f/2';
+      if(average>=58) return 'approximately f/2 to f/2.8';
+      if(average>=38) return 'approximately f/2.8 to f/4';
+      if(average>=20) return 'approximately f/4 to f/5.6';
+      return 'approximately f/8 to f/11';
+    }
+
+    function depthOfFieldText(){
+      const fg=blurDescription(foregroundBlur.value);
+      const bg=blurDescription(backgroundBlur.value);
+      const apertureText=aperture.value==='auto'?automaticAperture():aperture.value;
+      const focusMap={
+        'Main subject':'Keep the main subject as the sharpest focal plane, especially the eyes and important facial or object details.',
+        'Foreground subject or object':'Place the sharpest focal plane on the important foreground subject or object, while allowing focus to fall away behind it.',
+        'Background subject or environment':'Place the sharpest focal plane on the selected background subject or environmental detail, while allowing nearer elements to soften.',
+        'Everything from foreground to background':'Use deep focus so important elements remain readable from the foreground through the background.'
+      };
+      return `${focusMap[focusTarget.value]} Render the foreground ${fg}. Render the background ${bg}. Use an aperture look of ${apertureText}, while keeping the blur physically believable for the selected shot size, focal length and subject distance. Preserve recognisable shapes and avoid artificial blur halos around hair, hands and object edges.`;
+    }
+
+    function updateDofSummary(){
+      foregroundBlurValue.textContent=foregroundBlur.value+'%';
+      backgroundBlurValue.textContent=backgroundBlur.value+'%';
+      dofSummary.textContent=`Focus: ${focusTarget.value}. Foreground is ${blurDescription(foregroundBlur.value)}; background is ${blurDescription(backgroundBlur.value)}.`;
+    }
+
+    function accuracyText(subject,detailsText){
+      const combined=(subject+' '+detailsText).trim();
+      const numbers=[...combined.matchAll(/\b\d+\b/g)].map(m=>m[0]);
+      let text='Preserve every specified identity, age, colour, clothing item, object, direction and spatial relationship consistently.';
+      if(numbers.length) text+=' Keep all stated numbers and quantities exact: '+[...new Set(numbers)].join(', ')+'.';
+      return text+' Do not replace, omit or duplicate important elements.';
+    }
+
+    function countWords(text){
+      return text.trim()?text.trim().split(/\s+/).length:0;
+    }
+
+    function requiredIds(){
+      return noSubjectToggle.checked?ids.filter(id=>id!=='subject'&&id!=='action'):ids;
+    }
+
+    function toggleSubjectFields(){
+      const disabled=noSubjectToggle.checked;
+      [f.subject,f.action].forEach(el=>{ el.disabled=disabled; });
+      requiredFieldsCopy.textContent=disabled?'Complete all eight required fields. Subject and Action are not needed for a scenery-only image.':'Complete all ten required fields.';
+      updateMetrics();
+    }
+
+    function updateMetrics(){
+      const req=requiredIds();
+      const completed=req.filter(id=>f[id].value.trim()).length;
+      const pct=Math.round(completed/req.length*100);
+      progressText.textContent=`${completed} of ${req.length} required fields completed`;
+      metricFields.textContent=`${completed}/${req.length}`;
+      progressBar.style.width=pct+'%';
+      const ready=completed===req.length;
+      badge.textContent=ready?'Ready':'Incomplete';
+      badge.classList.toggle('ready',ready);
+
+      let strength='Basic';
+      const optionalCount=[details.value.trim(),composition.value.trim(),avoid.value.trim()].filter(Boolean).length;
+      if(completed>=Math.max(req.length-3,1)) strength='Good';
+      if(ready && optionalCount>=1) strength='Strong';
+      if(ready && optionalCount>=3) strength='Excellent';
+      metricStrength.textContent=strength;
+      metricWords.textContent=countWords(output.value);
+    }
+
+    function buildLocalPrompt(){
+      const noSubject=noSubjectToggle.checked;
+      const s=noSubject?'':improveSubject(f.subject.value);
+      const a=noSubject?'':improveAction(f.action.value);
+      const b=improveBackground(f.background.value);
+      const t=f.time.value;
+      const c=f.camera.value;
+      const sh=f.shot.value;
+      const l=f.lighting.value;
+      const m=f.mood.value;
+      const r=f.ratio.value;
+      const st=f.style.value;
+      const cleanDetails=improveList(details.value);
+      const cleanComposition=basicClean(composition.value);
+      const cleanAvoid=improveList(avoid.value);
+      const sections=[];
+
+      if(noSubject){
+        sections.push(`MAIN SCENE AND ENVIRONMENT
+Create a ${st.toLowerCase()} image of ${b}. This is a scenery or environment image with no dominant human, animal or character subject. Focus entirely on the environment, atmosphere, textures and spatial depth of the scene.`);
+      }else{
+        sections.push(`MAIN SCENE AND SUBJECT
+Create a ${st.toLowerCase()} image featuring ${s}. Show the subject ${a}. Set the scene inside ${b}. Keep the main subject immediately recognisable and visually dominant. Use believable posture, natural proportions, coherent facial expression and body language, and realistic interaction with every prop and surrounding object.`);
+      }
+
+      sections.push(`TIME, WEATHER AND ENVIRONMENT
+${timeText[t]} Ensure the ambient colour, sky or window view, shadow length, practical lights, reflections and background activity all agree with the selected time. Build a believable environment with clear material textures, accurate scale and natural placement of objects. Avoid an empty, generic or artificial-looking background.`);
+
+      let comp=`${shotText[sh]} ${cameraText[c]} ${lensText(sh)} Create clear foreground, midground and background separation to strengthen depth and visual storytelling.`;
+      comp+=cleanComposition?` Follow this exact composition requirement: ${cleanComposition}.`:' Arrange the elements with balanced spacing, a clear focal point, clean visual hierarchy and no unnecessary clutter.';
+      comp+=' Keep the horizon, vertical lines, perspective and subject eyelines visually consistent. Avoid awkward cropping at joints or cutting off important props.';
+      sections.push(`CAMERA, LENS AND COMPOSITION
+${comp}`);
+
+      sections.push(`LIGHTING
+Lighting design: ${l}. ${lightingExpansion(l)} Establish a clear and believable light direction. Keep the key light, fill, rim light, practical lights, reflections and cast shadows consistent across the subject, clothing, props and environment. Preserve detail in both highlights and shadows, avoid accidental overexposure, and create clean separation from the background.`);
+
+      sections.push(`MOOD, COLOUR AND VISUAL STORY
+The overall mood should feel ${m.toLowerCase()}. Express this through facial expression, gesture, colour palette, contrast, environmental details and visual rhythm. Use harmonious colours with realistic skin tones or material colours. Make every visual choice support the same story and emotional direction.`);
+
+      sections.push(`STYLE AND RENDERING
+${styleExpansion(st)} Maintain one consistent style across faces, hands, clothing, architecture, objects, textures, shadows and background details. Avoid mixing incompatible illustration, photographic or rendering styles within the same image.`);
+
+      if(cleanDetails){
+        sections.push(`IMPORTANT VISUAL DETAILS
+Include these details accurately: ${cleanDetails}. Integrate them naturally into the scene with correct scale, perspective, lighting and physical contact. Give each important item enough visual clarity without making the image overcrowded.`);
+      }
+
+      sections.push(`ACCURACY AND CONSISTENCY
+${accuracyText(s,cleanDetails)}${noSubject?'':' For people, maintain correct anatomy, natural hands, five fingers on each visible hand, realistic limb connections and consistent facial identity. Keep clothing colours, hairstyles, accessories and object positions unchanged throughout the image.'}`);
+
+      sections.push(`DEPTH OF FIELD, FOCUS AND IMAGE QUALITY
+${depthOfFieldText()} ${quality.value}. Use clean edges, fine but controlled detail, realistic depth, accurate textures and professional finishing. Final aspect ratio: ${r}. Compose specifically for this frame shape and keep all essential subjects safely inside the image boundaries.`);
+
+      const avoidText=cleanAvoid||'distorted anatomy, extra or missing fingers, duplicated people or objects, warped facial features, inconsistent ages, incorrect clothing colours, floating props, broken perspective, mismatched shadows, accidental text, watermarks, logos, excessive blur, plastic-looking skin and visual clutter';
+      sections.push(`AVOID
+Avoid ${avoidText}. Do not introduce details that contradict the instructions. Do not change the requested subject count, identity, pose, direction, time of day, camera position or visual style.`);
+
+      output.value=sections.join('\n\n');
+      message.textContent='Common English issues were cleaned and a highly detailed prompt was generated. Review names and special terms before copying.';
+      message.className='';
+      updateMetrics();
+    }
+
+    function collectFieldSnapshot(){
+      return {
+        noSubject:noSubjectToggle.checked,
+        subject:noSubjectToggle.checked?'':improveSubject(f.subject.value),
+        action:noSubjectToggle.checked?'':improveAction(f.action.value),
+        background:improveBackground(f.background.value),
+        time:f.time.value,
+        camera:f.camera.value,
+        shot:f.shot.value,
+        lighting:f.lighting.value,
+        mood:f.mood.value,
+        ratio:f.ratio.value,
+        style:f.style.value,
+        details:improveList(details.value),
+        composition:basicClean(composition.value),
+        avoid:improveList(avoid.value),
+        quality:quality.value,
+        focus:focusTarget.value,
+        foregroundBlur:foregroundBlur.value,
+        backgroundBlur:backgroundBlur.value,
+        aperture:aperture.value
+      };
+    }
+
+    async function generate(){
+      const missing=requiredIds().filter(id=>!f[id].value.trim());
+      if(missing.length){
+        message.textContent='Please complete all required fields before generating the prompt.';
+        message.className='error';
+        updateMetrics();
+        return;
+      }
+
+      const genBtn=document.getElementById('generate');
+      const originalLabel=genBtn.textContent;
+      genBtn.disabled=true;
+      genBtn.textContent='Generating with AI...';
+      message.textContent='Generating with AI, this may take a few seconds...';
+      message.className='';
+
+      try{
+        const bypassCode=localStorage.getItem('trainerBypassCode')||'';
+        const res=await fetch('/.netlify/functions/generate-prompt',{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({fields:collectFieldSnapshot(),bypassCode})
+        });
+        const data=await res.json();
+
+        if(data && data.prompt){
+          output.value=data.prompt;
+          message.textContent='Prompt generated by AI. Review names and special terms before copying.';
+          message.className='';
+        }else if(data && data.disabled){
+          buildLocalPrompt();
+          message.textContent='AI tool is currently turned off by the trainer. Showing the offline version instead.';
+          message.className='error';
+        }else{
+          buildLocalPrompt();
+          message.textContent='Could not reach the AI right now. Showing the offline version instead.';
+          message.className='error';
+        }
+      }catch(err){
+        buildLocalPrompt();
+        message.textContent='Could not reach the AI right now. Showing the offline version instead.';
+        message.className='error';
+      }finally{
+        genBtn.disabled=false;
+        genBtn.textContent=originalLabel;
+        updateMetrics();
+      }
+    }
+
+    async function copyPrompt(){
+      if(!output.value){
+        message.textContent='Generate a prompt first.';
+        message.className='error';
+        return;
+      }
+      try{
+        await navigator.clipboard.writeText(output.value);
+        message.textContent='Prompt copied successfully.';
+        message.className='';
+      }catch(e){
+        output.focus();
+        output.select();
+        message.textContent='Prompt selected. Press Ctrl+C or Command+C to copy.';
+        message.className='';
+      }
+    }
+
+    function exportPrompt(){
+      if(!output.value){
+        message.textContent='Generate a prompt first.';
+        message.className='error';
+        return;
+      }
+      const blob=new Blob([output.value],{type:'text/plain'});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      const stamp=new Date().toISOString().slice(0,10);
+      a.href=url;
+      a.download=`image-prompt-${stamp}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      message.textContent='Prompt exported as a text file.';
+      message.className='';
+    }
+
+    const examples=[
+      {
+        name:'Chef, photorealistic',
+        subject:'a confident young Japanese female chef wearing a clean white uniform and dark apron, with neatly tied hair and a friendly expression',
+        action:'cooking teppanyaki on a hot iron griddle while smiling naturally towards the camera',
+        background:'a modern open-concept restaurant kitchen with stainless-steel worktops, cooking utensils and subtle activity in the background',
+        time:'Late afternoon', camera:'Eye-level angle', shot:'Medium shot from the waist up',
+        lighting:'Soft flattering studio lighting', mood:'Warm, joyful and welcoming',
+        ratio:'16:9 landscape', style:'Cinematic photorealism',
+        details:'Realistic food textures, gentle steam and sizzle rising from the teppanyaki griddle, natural hand positioning, clean kitchen surfaces and subtle warm colours',
+        composition:'Place the chef slightly left of centre, with the finished bowl visible in the foreground and sufficient negative space on the right',
+        quality:'Cinematic production quality',
+        avoid:'distorted hands, extra fingers, altered facial features, messy food presentation, text, watermarks and brand logos',
+        focus:'Main subject', fBlur:'15', bBlur:'55', aperture:'f/2.8'
+      },
+      {
+        name:'Hiker, editorial',
+        subject:'a determined young hiker wearing a red weatherproof jacket, grey backpack and worn hiking boots, with windswept hair and a focused expression',
+        action:'climbing a rocky trail while gazing towards the distant mountain peaks',
+        background:'a dramatic mountain ridge with layered clouds, distant snow-capped peaks and scattered alpine plants',
+        time:'Golden hour', camera:'Low-angle view', shot:'Wide shot showing the full body',
+        lighting:'Warm golden-hour sunlight', mood:'Sentimental, hopeful and uplifting',
+        ratio:'3:2 landscape', style:'Editorial photography',
+        details:'Visible trail dust, worn hiking boots, small backpack straps detail, warm rim light on hair',
+        composition:'Position the hiker in the lower third of the frame with the mountain range filling the upper two-thirds',
+        quality:'Highly detailed concept art',
+        avoid:'blurry face, unnatural pose, floating backpack straps, inconsistent shadow direction',
+        focus:'Main subject', fBlur:'5', bBlur:'35', aperture:'f/4'
+      },
+      {
+        name:'Product shot',
+        subject:'a sleek white and neon-green running shoe with visible mesh texture and a reflective heel tab',
+        action:'floating slightly above a reflective surface as if captured mid-motion',
+        background:'a minimalist studio backdrop with a soft gradient from white to pale grey',
+        time:'Midday', camera:'Side profile', shot:'Close-up',
+        lighting:'Bright even commercial lighting', mood:'Luxurious, elegant and sophisticated',
+        ratio:'1:1 square', style:'Commercial advertising photography',
+        details:'Crisp stitching detail, subtle fabric texture, sharp reflection on the surface below',
+        composition:'Centre the shoe with even negative space on all sides and a soft reflection beneath',
+        quality:'Premium commercial quality',
+        avoid:'dust, scuff marks, warped logo, uneven lighting, visible fingerprints',
+        focus:'Main subject', fBlur:'0', bBlur:'20', aperture:'f/2.8'
+      },
+      {
+        name:'Business headshot',
+        subject:'a confident businesswoman wearing a tailored navy blazer, with short neat hair and a warm professional smile',
+        action:'standing with arms lightly crossed while looking directly at the camera',
+        background:'a bright modern office with glass partitions and soft greenery in the background',
+        time:'Morning', camera:'Eye-level angle', shot:'Medium close-up from the chest up',
+        lighting:'Professional three-point lighting', mood:'Professional, confident and trustworthy',
+        ratio:'4:5 portrait', style:'Photorealistic photography',
+        details:'Subtle makeup, neat blazer lapels, soft catchlight in the eyes',
+        composition:'Position the subject slightly right of centre with a shallow depth of field separating her from the office background',
+        quality:'High-quality, clean and detailed',
+        avoid:'harsh shadows, asymmetrical face, distorted hands, wrinkled clothing',
+        focus:'Main subject', fBlur:'10', bBlur:'50', aperture:'f/4'
+      },
+      {
+        name:'3D animation kid',
+        subject:'a cheerful young boy with big round eyes, messy brown hair, light freckles and a gap-toothed smile, wearing a striped yellow jumper',
+        action:'jumping joyfully into a pile of autumn leaves with both arms wide open',
+        background:'a cosy suburban backyard with a wooden fence, a large oak tree and scattered fallen leaves',
+        time:'Late afternoon', camera:'Low-angle view', shot:'Wide shot showing the full body',
+        lighting:'Warm golden-hour sunlight', mood:'Energetic, colourful and playful',
+        ratio:'16:9 landscape', style:'Pixar-inspired 3D animation',
+        details:'Bouncy leaf particles caught mid-air, exaggerated joyful expression, soft rounded character proportions',
+        composition:'Centre the boy mid-jump with leaves scattered dynamically around him',
+        quality:'Cinematic production quality',
+        avoid:'realistic human skin texture, uncanny valley proportions, dull colours, flat lighting',
+        focus:'Main subject', fBlur:'10', bBlur:'40', aperture:'f/5.6'
+      },
+      {
+        name:'Anime action',
+        subject:'a determined teenage girl with long flowing silver hair, sharp violet eyes and a school uniform with a red ribbon',
+        action:'running along a corridor with her uniform jacket billowing behind her',
+        background:'a stylised cityscape at dusk with glowing neon signs and distant skyscrapers',
+        time:'Evening', camera:'Three-quarter angle', shot:'Medium shot from the waist up',
+        lighting:'Colourful neon lighting', mood:'Dramatic, intense and suspenseful',
+        ratio:'9:16 vertical', style:'Japanese anime',
+        details:'Dynamic speed lines, glowing neon reflections, expressive determined eyes',
+        composition:'Position the girl slightly left of centre with motion lines emphasising her forward movement',
+        quality:'Highly detailed concept art',
+        avoid:'static pose, muted colours, western cartoon proportions',
+        focus:'Main subject', fBlur:'5', bBlur:'45', aperture:'f/2.8'
+      },
+      {
+        name:'Watercolour fisherman',
+        subject:'an elderly fisherman with a weathered face, thick grey beard and a worn blue cap',
+        action:'mending a fishing net while seated on a wooden dock',
+        background:'a quiet harbour at sunrise with moored fishing boats and gentle mist over the water',
+        time:'Early morning', camera:'Eye-level angle', shot:'Medium shot from the waist up',
+        lighting:'Soft overcast diffused light', mood:'Calm, peaceful and reflective',
+        ratio:'3:2 landscape', style:'Watercolour illustration',
+        details:'Soft pigment bleeds, visible paper texture, delicate colour washes across the mist and water',
+        composition:'Place the fisherman slightly right of centre with the boats and mist filling the background',
+        quality:'Highly detailed concept art',
+        avoid:'harsh outlines, digital-looking flat colour, overly saturated tones',
+        focus:'Main subject', fBlur:'20', bBlur:'60', aperture:'auto'
+      },
+      {
+        name:'Girl and Persian cat',
+        subject:'a cheerful little girl with curly dark hair, wearing cosy star-print pyjamas',
+        action:'playing gently with a fluffy Persian cat, laughing as it paws softly at her hands',
+        background:'a cosy garden patio at night with a soft blanket laid out, warm string lights and a clear starry sky overhead',
+        time:'Night', camera:'Eye-level angle', shot:'Wide shot showing the full body',
+        lighting:'Warm candlelight or firelight', mood:'Warm, joyful and welcoming',
+        ratio:'16:9 landscape', style:'Pixar-inspired 3D animation',
+        details:'Soft fluffy cat fur, twinkling stars overhead, warm firelight glow on both faces, playful joyful expressions',
+        composition:'Position the girl and cat slightly left of centre with the starry sky and firelight glow filling the background',
+        quality:'Cinematic production quality',
+        avoid:'realistic human skin texture, uncanny valley proportions, scary or aggressive cat expression, flat lighting',
+        focus:'Main subject', fBlur:'10', bBlur:'35', aperture:'f/5.6'
+      }
+    ];
+
+    function loadExampleByIndex(i){
+      const ex=examples[i%examples.length];
+      noSubjectToggle.checked=false;
+      toggleSubjectFields();
+      clearCustomOption(f.ratio);
+      clearCustomOption(f.style);
+      f.subject.value=ex.subject;
+      f.action.value=ex.action;
+      f.background.value=ex.background;
+      f.time.value=ex.time;
+      f.camera.value=ex.camera;
+      f.shot.value=ex.shot;
+      f.lighting.value=ex.lighting;
+      f.mood.value=ex.mood;
+      f.ratio.value=ex.ratio;
+      f.style.value=ex.style;
+      details.value=ex.details;
+      composition.value=ex.composition;
+      quality.value=ex.quality;
+      avoid.value=ex.avoid;
+      focusTarget.value=ex.focus;
+      foregroundBlur.value=ex.fBlur;
+      backgroundBlur.value=ex.bBlur;
+      aperture.value=ex.aperture;
+      updateDofSummary();
+      updateMetrics();
+      generate();
+      message.textContent=`"${ex.name}" example loaded.`;
+      message.className='';
+    }
+
+    function surpriseMe(){
+      loadExampleByIndex(Math.floor(Math.random()*examples.length));
+    }
+
+    function resetTool(){
+      noSubjectToggle.checked=false;
+      toggleSubjectFields();
+      clearCustomOption(f.ratio);
+      clearCustomOption(f.style);
+      lastSelectValue.set(f.ratio,'16:9 landscape');
+      lastSelectValue.set(f.style,'');
+      ids.forEach(id=>f[id].value=id==='ratio'?'16:9 landscape':'');
+      details.value='';
+      composition.value='';
+      avoid.value='';
+      quality.value='High-quality, clean and detailed';
+      focusTarget.value='Main subject';
+      foregroundBlur.value='10';
+      backgroundBlur.value='45';
+      aperture.value='auto';
+      updateDofSummary();
+      output.value='';
+      message.textContent='';
+      message.className='';
+      updateMetrics();
+    }
+
+    function clearCustomOption(sel){
+      const custom=sel.querySelector('option[data-custom="true"]');
+      if(custom) custom.remove();
+    }
+
+    function openOtherModal(sel){
+      otherModalTarget=sel;
+      otherModalFallback=lastSelectValue.get(sel)||sel.options[0].value;
+      otherModalTitle.textContent=sel===f.ratio?'Enter a custom aspect ratio':'Enter a custom image style';
+      otherModalInput.value='';
+      otherModalOverlay.classList.add('open');
+      otherModalInput.focus();
+    }
+
+    function closeOtherModal(){
+      otherModalOverlay.classList.remove('open');
+      otherModalTarget=null;
+    }
+
+    function confirmOtherModal(){
+      const val=otherModalInput.value.trim();
+      if(!val){
+        otherModalInput.focus();
+        return;
+      }
+      const sel=otherModalTarget;
+      clearCustomOption(sel);
+      const opt=document.createElement('option');
+      opt.textContent=val;
+      opt.value=val;
+      opt.dataset.custom='true';
+      opt.selected=true;
+      const otherOpt=[...sel.options].find(o=>o.value==='Other');
+      sel.insertBefore(opt,otherOpt);
+      lastSelectValue.set(sel,val);
+      closeOtherModal();
+      updateMetrics();
+    }
+
+    function cancelOtherModal(){
+      if(otherModalTarget){
+        otherModalTarget.value=otherModalFallback;
+        lastSelectValue.set(otherModalTarget,otherModalFallback);
+      }
+      closeOtherModal();
+    }
+
+    document.querySelectorAll('input,select,textarea').forEach(el=>{
+      if(el.id!=='output'){
+        el.addEventListener('input',updateMetrics);
+        el.addEventListener('change',updateMetrics);
+      }
+    });
+
+
+    [focusTarget,aperture,foregroundBlur,backgroundBlur].forEach(control=>{
+      control.addEventListener('input',()=>{
+        updateDofSummary();
+        updateMetrics();
+      });
+      control.addEventListener('change',()=>{
+        updateDofSummary();
+        updateMetrics();
+      });
+    });
+
+    document.querySelectorAll('.theme-btn').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        document.body.dataset.theme=btn.dataset.theme;
+        document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    noSubjectToggle.addEventListener('change',toggleSubjectFields);
+
+    [f.ratio,f.style].forEach(sel=>{
+      lastSelectValue.set(sel,sel.value);
+      sel.addEventListener('change',()=>{
+        if(sel.value==='Other'){
+          openOtherModal(sel);
+        }else{
+          lastSelectValue.set(sel,sel.value);
+        }
+      });
+    });
+
+    otherModalConfirm.addEventListener('click',confirmOtherModal);
+    otherModalCancel.addEventListener('click',cancelOtherModal);
+    otherModalInput.addEventListener('keydown',e=>{
+      if(e.key==='Enter') confirmOtherModal();
+      if(e.key==='Escape') cancelOtherModal();
+    });
+    otherModalOverlay.addEventListener('click',e=>{
+      if(e.target===otherModalOverlay) cancelOtherModal();
+    });
+
+    document.getElementById('generate').addEventListener('click',generate);
+
+    document.getElementById('trainerAccess').addEventListener('click',(e)=>{
+      e.preventDefault();
+      const existing=localStorage.getItem('trainerBypassCode')||'';
+      const entered=window.prompt('Enter your trainer access code (leave blank to clear):',existing);
+      if(entered===null) return;
+      if(entered.trim()){
+        localStorage.setItem('trainerBypassCode',entered.trim());
+        alert('Trainer access code saved on this device.');
+      }else{
+        localStorage.removeItem('trainerBypassCode');
+        alert('Trainer access code cleared from this device.');
+      }
+    });
+    document.getElementById('copy').addEventListener('click',copyPrompt);
+    document.getElementById('export').addEventListener('click',exportPrompt);
+    document.getElementById('example').addEventListener('click',surpriseMe);
+    document.getElementById('reset').addEventListener('click',resetTool);
+    document.getElementById('resetTop').addEventListener('click',resetTool);
+    document.querySelectorAll('.template-btn').forEach(btn=>{
+      btn.addEventListener('click',()=>loadExampleByIndex(Number(btn.dataset.example)));
+    });
+    updateDofSummary();
+    updateMetrics();
+  </script>
+</body>
+</html>
