@@ -979,7 +979,7 @@
 
           <div class="dof-panel">
             <h3>🔍 Depth of field and blur control</h3>
-            <p>Choose where the sharpest focus should be, then adjust foreground and background blurriness independently.</p>
+            <p>Choose where the sharpest focus should be. Pick a specific aperture for a physically accurate blur look (this will set the sliders for you), or leave it on Automatic to control foreground and background blur independently.</p>
             <div class="dof-grid">
               <div>
                 <label for="focusTarget">Primary focus area<span class="info-tip" role="button" tabindex="0" data-label="Primary focus area" data-info="This is what the sharpest, most in-focus part of the image should be. Everything else gets blurred relative to it.">?</span></label>
@@ -1420,10 +1420,12 @@
 
     function automaticAperture(){
       const average=(Number(foregroundBlur.value)+Number(backgroundBlur.value))/2;
+      if(average>=95) return 'f/1.4';
       if(average>=78) return 'approximately f/1.4 to f/2';
       if(average>=58) return 'approximately f/2 to f/2.8';
       if(average>=38) return 'approximately f/2.8 to f/4';
       if(average>=20) return 'approximately f/4 to f/5.6';
+      if(average<=5) return 'f/11';
       return 'approximately f/8 to f/11';
     }
 
@@ -1440,24 +1442,42 @@
       return `${focusMap[focusTarget.value]} Render the foreground ${fg}. Render the background ${bg}. Use an aperture look of ${apertureText}, while keeping the blur physically believable for the selected shot size, focal length and subject distance. Preserve recognisable shapes and avoid artificial blur halos around hair, hands and object edges.`;
     }
 
+    const apertureBlurMap={
+      'f/1.4':{fg:55,bg:90},
+      'f/2':{fg:40,bg:80},
+      'f/2.8':{fg:25,bg:65},
+      'f/4':{fg:15,bg:45},
+      'f/5.6':{fg:10,bg:30},
+      'f/8':{fg:5,bg:15},
+      'f/11':{fg:0,bg:5}
+    };
+
     function updateDofControlState(){
       const deepFocus=focusTarget.value==='Everything from foreground to background';
-      if(deepFocus){
+      const manualPreset=!deepFocus?apertureBlurMap[aperture.value]:null;
+      const overriding=deepFocus||!!manualPreset;
+
+      if(overriding){
         if(!savedBlurState){
-          savedBlurState={fg:foregroundBlur.value,bg:backgroundBlur.value,ap:aperture.value};
+          savedBlurState={fg:foregroundBlur.value,bg:backgroundBlur.value};
         }
-        foregroundBlur.value='0';
-        backgroundBlur.value='0';
-        aperture.value='auto';
+        if(deepFocus){
+          foregroundBlur.value='0';
+          backgroundBlur.value='0';
+          aperture.value='auto';
+        }else{
+          foregroundBlur.value=String(manualPreset.fg);
+          backgroundBlur.value=String(manualPreset.bg);
+        }
       }else if(savedBlurState){
         foregroundBlur.value=savedBlurState.fg;
         backgroundBlur.value=savedBlurState.bg;
-        aperture.value=savedBlurState.ap;
         savedBlurState=null;
       }
+
       aperture.disabled=deepFocus;
-      foregroundBlur.disabled=deepFocus;
-      backgroundBlur.disabled=deepFocus;
+      foregroundBlur.disabled=overriding;
+      backgroundBlur.disabled=overriding;
     }
 
     function updateDofSummary(){
